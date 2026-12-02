@@ -13,31 +13,18 @@ import '../popup_card.dart';
 import 'clay.dart';
 import 'status_popup_scenes.dart';
 
-/// What the resident chose on a status pop-up.
 enum StatusPopupAction {
-  /// The main button: "View request", "View status" or "Done". The pop-up
-  /// closes onto the request it covers.
   primary,
 
-  /// Ready to claim: close onto the page's where-and-how-to-claim card
-  /// ("See where to claim it").
   claimDetails,
 
-  /// Flagged: go to the flagged document's replace control ("Replace the
-  /// flagged document").
   replace,
 
-  /// Rejected: start a new application for the same service ("Apply
-  /// Again").
   applyAgain,
 
-  /// Close (X) or the system back gesture.
   close,
 }
 
-/// Shows the clay pop-up for [content] over the current screen and returns
-/// what the resident chose. The request page stays underneath, dimmed and
-/// blurred, so every choice closes onto it.
 Future<StatusPopupAction> showStatusPopup(
   BuildContext context,
   StatusPopupContent content,
@@ -47,7 +34,6 @@ Future<StatusPopupAction> showStatusPopup(
     barrierDismissible: false,
     barrierColor: StatusPopupColors.scrim.withValues(alpha: 0),
     barrierLabel: content.title,
-    // The scrim fades in on the pop-up's own clock; closing fades out.
     transitionDuration: const Duration(milliseconds: 150),
     pageBuilder: (_, _, _) => StatusPopupOverlay(content: content),
     transitionBuilder: (_, animation, _, child) =>
@@ -58,15 +44,9 @@ Future<StatusPopupAction> showStatusPopup(
   return result ?? StatusPopupAction.close;
 }
 
-/// The pop-up itself: the dimmed page, then one card (the app's pop-up card,
-/// lib/widgets/popup_card.dart) with the scene on its Castilla Deep band and
-/// the title, subtitle, button and Close, all on one clock that reproduces
-/// the design's keyframes. The exceptions (flagged, rejected) add a reason
-/// card. Under reduced motion it paints the final frame and nothing loops.
 class StatusPopupOverlay extends StatefulWidget {
   final StatusPopupContent content;
 
-  /// Holds the clock at this time (ms), for frame captures; null runs it.
   final double? frozenAt;
 
   const StatusPopupOverlay({super.key, required this.content, this.frozenAt});
@@ -83,8 +63,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
     duration: Duration(milliseconds: _timing.total.round()),
   );
 
-  /// `cFloat 3s ease-in-out infinite` for the claim ticket; for the
-  /// exceptions, one period of their loop (`fWave`, `jFlutter`).
   late final AnimationController _float = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: (_timing.loopPeriod ?? 3000).round()),
@@ -97,9 +75,7 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    final still =
-        MediaQuery.maybeDisableAnimationsOf(context) == true ||
-        MediaQuery.maybeAccessibleNavigationOf(context) == true;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final frozen = widget.frozenAt;
     _still = frozen == null && still;
     if (frozen != null) {
@@ -126,11 +102,8 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
 
   bool get _floats => widget.content.kind == StatusPopupKind.release || _loops;
 
-  /// The exceptions' loops, read from the scene's own clock past its end.
   bool get _loops => _timing.loopPeriod != null;
 
-  /// The scene's time: the clock, then (exceptions) the loop running on
-  /// past the end. A frozen frame is drawn at exactly that time.
   double _sceneMs(double ms) {
     final frozen = widget.frozenAt;
     if (!_loops) return ms;
@@ -188,8 +161,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // The page underneath, dimmed and blurred, fading in over
-                  // 300ms with the card.
                   Positioned.fill(
                     child: ClipRect(
                       child: BackdropFilter(
@@ -244,9 +215,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
   double _scrimAmount(CssAnim a, double ms) =>
       anim(a, ms, const [0, 1], const [0, 1], base: 1);
 
-  /// The card: the clay scene on the Castilla Deep band, then the words, the
-  /// reason (exceptions) and the main button on white. Close sits on the
-  /// band's corner and fades in when the scene has played.
   Widget _card(
     StatusPopupContent content,
     double ms,
@@ -254,8 +222,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
     BoxConstraints box,
   ) {
     final width = math.min(360.0, box.maxWidth - 2 * AppSpacing.lg);
-    // The scene at its own size where there is room; on a short phone it
-    // shrinks so the words and the button still fit beside it.
     final sceneHeight = math.min(
       _timing.stageHeight,
       math.max(150.0, box.maxHeight * 0.32),
@@ -270,8 +236,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PopupBand(
-                // Room at the top for Close (and for the stamp raised over
-                // the paper), so nothing in the scene runs under it.
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSizes.minTouchTarget + AppSpacing.md,
@@ -426,8 +390,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
     );
   }
 
-  /// The flagged checklist is read out as a list; the other scenes are
-  /// pictures of what the text says.
   Widget _sceneSemantics(StatusPopupContent content, Widget scene) {
     if (content.kind != StatusPopupKind.flagged) return scene;
     final rows = [
@@ -444,9 +406,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
   }
 }
 
-/// The exceptions' reason card: who flagged or decided it, and their words.
-/// A warm panel inside the white card: Seal Gold's palest step with a gold
-/// hairline, as the app's notes and callouts.
 class _ReasonCard extends StatelessWidget {
   final StatusPopupContent content;
   const _ReasonCard({required this.content});
@@ -470,7 +429,6 @@ class _ReasonCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // `text-transform: uppercase`, read out in its own case.
             Semantics(
               label: content.reasonHeading,
               excludeSemantics: true,

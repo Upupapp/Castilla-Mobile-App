@@ -471,6 +471,27 @@ void main() {
     });
   });
 
+  // On the web, turning accessibility on sets accessibleNavigation, and the
+  // pop-up used to freeze on its last frame for it (owner, 2026-12-03:
+  // "the pop up animation is not moving"). Only Reduce motion stills it.
+  testWidgets('a screen reader alone does not still the animation', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) =>
+            MediaQuery(data: MediaQuery.of(context).copyWith(accessibleNavigation: true), child: child!),
+        home: StatusPopupOverlay(content: _contents()[StatusPopupKind.approved]!),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(_opacityOf(tester, _title), lessThan(1));
+    await tester.pumpAndSettle();
+    expect(_opacityOf(tester, _title), 1);
+  });
+
   group('reduced motion: the final frame at once, nothing keeps moving', () {
     for (final kind in StatusPopupKind.values) {
       testWidgets(kind.name, (tester) async {

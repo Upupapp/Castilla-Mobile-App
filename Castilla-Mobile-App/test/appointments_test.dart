@@ -131,7 +131,7 @@ void main() {
       'purpose': 'Claim my birth certificate',
     });
     expect(find.text('Your appointment is booked'), findsOneWidget);
-    expect(find.text('Reference APT-2026-000101'), findsOneWidget);
+    expect(find.text('APT-2026-000101'), findsOneWidget);
   });
 
   testWidgets('a time taken meanwhile says so in plain words', (tester) async {
@@ -190,7 +190,16 @@ void main() {
     });
     await _pump(tester, const AppointmentsScreen());
     expect(find.text('Booked'), findsOneWidget);
-    expect(find.text('Tue, Oct 22, 2030, 9:00 AM'), findsOneWidget);
+    expect(find.text('9:00 AM – 9:30 AM'), findsOneWidget);
+    expect(find.text('1 of 3'), findsOneWidget);
+
+    // Its details open from the card.
+    await tester.tap(find.text('Municipal Civil Registrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Claim my birth certificate'), findsOneWidget);
+    expect(find.text('APT-2026-000101'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Cancel appointment'));
     await tester.pumpAndSettle();

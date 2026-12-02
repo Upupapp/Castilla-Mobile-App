@@ -2,15 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// The drawing kit for the clay status pop-ups: a CSS keyframe clock and a
-/// box painter that reproduces the design's gradients and inset shadows.
-/// Ported unchanged from the Milagros app's pop-ups, whose design is HTML/CSS,
-/// so these helpers speak its terms: milliseconds on one clock,
-/// `cubic-bezier` easing applied per keyframe interval,
-/// `linear-gradient(<deg>)` and `inset` box shadows. Colours come from the
-/// callers (lib/theme/status_popup_colors.dart); nothing here draws one.
-
-/// The CSS named timing functions.
 class CssEase {
   CssEase._();
   static const Curve ease = Cubic(0.25, 0.1, 0.25, 1);
@@ -19,18 +10,11 @@ class CssEase {
   static const Curve easeInOut = Cubic(0.42, 0, 0.58, 1);
   static const Curve linear = Curves.linear;
 
-  /// `cubic-bezier(.3,1.3,.5,1)`: the drop-in overshoot.
   static const Curve drop = Cubic(0.3, 1.3, 0.5, 1);
 
-  /// `cubic-bezier(.3,1.5,.5,1)`: the pop overshoot.
   static const Curve pop = Cubic(0.3, 1.5, 0.5, 1);
 }
 
-/// One CSS `animation`: [duration] and [delay] in ms on the pop-up's clock.
-///
-/// [progress] is the keyframe position (0..1) at a time, or null when the
-/// animation has no effect then (not started without `backwards` fill, or
-/// ended without `forwards` fill), so the element shows its base value.
 class CssAnim {
   final double duration;
   final double delay;
@@ -48,7 +32,6 @@ class CssAnim {
     this.forwards = true,
   });
 
-  /// `forwards` only: before the delay the element keeps its base value.
   const CssAnim.forwards(
     this.duration, {
     this.delay = 0,
@@ -57,7 +40,6 @@ class CssAnim {
   }) : backwards = false,
        forwards = true;
 
-  /// No fill: the element keeps its base value outside the animation.
   const CssAnim.none(
     this.duration, {
     this.delay = 0,
@@ -77,12 +59,9 @@ class CssAnim {
     return (t % duration) / duration;
   }
 
-  /// Whether this animation is in effect (running or filling) at [ms].
   bool active(double ms) => progress(ms) != null;
 }
 
-/// The value of one animated property at keyframe position [p], with
-/// [values] set at [stops] and [curve] easing each interval, as CSS does.
 double track(double p, List<double> stops, List<double> values, Curve curve) {
   assert(stops.length == values.length);
   if (p <= stops.first) return values.first;
@@ -98,7 +77,6 @@ double track(double p, List<double> stops, List<double> values, Curve curve) {
   return values.last;
 }
 
-/// [track] for an animation at [ms], or [base] when it has no effect.
 double anim(
   CssAnim a,
   double ms,
@@ -111,8 +89,6 @@ double anim(
   return track(p, stops, values, a.curve);
 }
 
-/// A CSS `transform` made of the parts the design uses, applied in its
-/// order (translate, then scale, then rotate) about [origin].
 class CssTransform {
   final double tx;
   final double ty;
@@ -136,8 +112,6 @@ class CssTransform {
       Transform(transform: matrix, alignment: origin, child: child);
 }
 
-/// A CSS gradient for a box of any size: `linear-gradient(<deg>, ...)` or
-/// `radial-gradient(circle at x% y%, ...)` (farthest-corner).
 class CssGradient {
   final double? deg;
   final Offset? radialAt;
@@ -147,7 +121,6 @@ class CssGradient {
   const CssGradient.linear(this.deg, this.colors, {this.stops})
     : radialAt = null;
 
-  /// [at] is the circle's centre as fractions of the box (35%, 30% -> .35, .3).
   const CssGradient.radial(Offset at, this.colors, {this.stops})
     : radialAt = at,
       deg = null;
@@ -175,8 +148,6 @@ class CssGradient {
         stops: stops,
       ).createShader(rect);
     }
-    // CSS: 0deg points up, 90deg right; the gradient line runs through the
-    // centre with length |w sin a| + |h cos a|.
     final a = deg! * math.pi / 180;
     final d = Offset(math.sin(a), -math.cos(a));
     final half =
@@ -198,7 +169,6 @@ class CssGradient {
   }
 }
 
-/// A CSS `inset` box shadow: `inset <dx> <dy> <blur> <color>`.
 class InsetShadow {
   final double dx;
   final double dy;
@@ -207,7 +177,6 @@ class InsetShadow {
   const InsetShadow(this.dx, this.dy, this.blur, this.color);
 }
 
-/// CSS `box-shadow: <dx> <dy> <blur> <spread> <color>` (outer).
 BoxShadow cssShadow(
   double dx,
   double dy,
@@ -221,8 +190,6 @@ BoxShadow cssShadow(
   color: color,
 );
 
-/// Paints a clay surface: fill (colour or gradient), then each inset
-/// shadow inside the shape, then an optional border.
 class ClayPainter extends CustomPainter {
   final Color? color;
   final CssGradient? gradient;
@@ -307,7 +274,6 @@ class ClayPainter extends CustomPainter {
       old.borderWidth != borderWidth;
 }
 
-/// A sized clay box: outer shadows, then [ClayPainter], then [child].
 class ClayBox extends StatelessWidget {
   final double? width;
   final double? height;
@@ -377,8 +343,6 @@ class ClayBox extends StatelessWidget {
   }
 }
 
-/// A soft blurred ellipse: the ground shadow under each scene
-/// (`border-radius: 50%; filter: blur(8px)`).
 class BlurredOval extends StatelessWidget {
   final double width;
   final double height;
@@ -415,7 +379,6 @@ class _OvalPainter extends CustomPainter {
       old.color != color || old.blur != blur;
 }
 
-/// The design's stroke icons (24-unit SVG paths, round caps and joins).
 enum Glyph { check, close, box, pencil }
 
 class StrokeGlyph extends StatelessWidget {
@@ -450,18 +413,18 @@ class _GlyphPainter extends CustomPainter {
     canvas.scale(s);
     final path = Path();
     switch (glyph) {
-      case Glyph.check: // M5 12.5l4.5 4.5L19 7.5
+      case Glyph.check:
         path
           ..moveTo(5, 12.5)
           ..lineTo(9.5, 17)
           ..lineTo(19, 7.5);
-      case Glyph.close: // M6 6l12 12M18 6L6 18
+      case Glyph.close:
         path
           ..moveTo(6, 6)
           ..lineTo(18, 18)
           ..moveTo(18, 6)
           ..lineTo(6, 18);
-      case Glyph.box: // M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4M12 12v8
+      case Glyph.box:
         path
           ..moveTo(4, 8)
           ..lineTo(12, 4)
@@ -475,7 +438,7 @@ class _GlyphPainter extends CustomPainter {
           ..lineTo(20, 8)
           ..moveTo(12, 12)
           ..lineTo(12, 20);
-      case Glyph.pencil: // M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4
+      case Glyph.pencil:
         path
           ..moveTo(4, 20)
           ..lineTo(8, 20)
@@ -502,9 +465,6 @@ class _GlyphPainter extends CustomPainter {
       old.glyph != glyph || old.stroke != stroke || old.color != color;
 }
 
-/// The claim ticket's outline: a rounded card with a half-circle notch cut
-/// from each side at [notchAt] of its height (the design's radial-gradient
-/// mask, `transparent 10px, #000 11px`).
 Path ticketPath(Size size, {double radius = 20, double notchAt = 0.7}) {
   final card = Path()
     ..addRRect(
@@ -526,11 +486,6 @@ class TicketClipper extends CustomClipper<Path> {
   bool shouldReclip(TicketClipper old) => old.notchAt != notchAt;
 }
 
-/// `filter: drop-shadow(<dx> <dy> <blur> <color>)` behind a ticket shape.
-///
-/// [contentDy] moves the ticket inside its box and the shadow follows only
-/// the part left inside the box, as a filter on a clipped (`overflow:
-/// hidden`) element does while the ticket feeds out of the printer.
 class TicketShadowPainter extends CustomPainter {
   final double notchAt;
   final Offset offset;
@@ -571,8 +526,6 @@ class TicketShadowPainter extends CustomPainter {
       old.contentDy != contentDy;
 }
 
-/// Stretches a [RadialGradient] across its box, so `radial-gradient(
-/// closest-side, ...)` on a wide box draws an ellipse, as CSS does.
 class StretchToBox extends GradientTransform {
   const StretchToBox();
   @override
@@ -585,7 +538,6 @@ class StretchToBox extends GradientTransform {
   }
 }
 
-/// A horizontal dashed rule (`border-top: 2px dashed`).
 class DashedRule extends StatelessWidget {
   final Color color;
   final double thickness;
@@ -618,10 +570,8 @@ class _DashPainter extends CustomPainter {
       old.color != color || old.thickness != thickness;
 }
 
-/// Places [child] at the design's absolute position (`left`/`top`, px).
 Widget at(double left, double top, Widget child) =>
     Positioned(left: left, top: top, child: child);
 
-/// [child] at [opacity] (clamped; CSS keyframes can overshoot).
 Widget fade(double opacity, Widget child) =>
     Opacity(opacity: opacity.clamp(0.0, 1.0), child: child);

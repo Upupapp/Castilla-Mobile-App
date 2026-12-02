@@ -2,72 +2,34 @@ import 'package:flutter/painting.dart';
 
 import 'app_colors.dart';
 
-/// The clay status pop-ups' colours (lib/widgets/status_popup/): the
-/// Milagros app's design, drawn for Castilla Mobile (owner, 2026-12-01).
-///
-/// Three rules keep them one system with the rest of the app:
-///
-/// 1. **The chrome is the app's own** (the 2026-12 redesign, owner
-///    2026-12-03). The page dims in navy950, as every pop-up does; the scene
-///    sits on the pop-up card's Castilla Deep band (lib/widgets/popup_card.dart,
-///    the weave and the gold edge of Home's header); the words are Castilla
-///    Deep and slate on the white card; the main button is the app's primary
-///    one (Castilla Deep, white type, rounded 14).
-/// 2. **One family of materials and light in every scene.** Paper and
-///    tickets are Seal Gold's palest steps, folders Seal Gold, the
-///    clay tools (magnifier, stamp, printer, punch, clipboard) Castilla Red and
-///    Castilla Deep, every "received / fine" tick success green. Clay
-///    highlights are white and shades are each material's own deep step.
-/// 3. **Each status keeps its badge's colour** (app_status.dart,
-///    tulong_status.dart): Under Verification indigo, Approved emerald, Mark
-///    to Release / Ready for Release teal, Released cyan, Completed green,
-///    Under Review orange, Rejected rose. The scene's accent (the check in
-///    the lens, the imprint, the printer's check, the band, the flag, the
-///    note) is that family, so the pop-up and the request page read alike.
-///
-/// Every colour is an [AppColors] token where one matches. The few new
-/// shades (marked "derived") are the same hue as their anchor, lighter or
-/// deeper, for a clay highlight or for type that must hold 4.5:1;
-/// `test/status_popup_test.dart` checks every pair a resident reads.
 class StatusPopupColors {
   StatusPopupColors._();
 
-  // ---- Chrome: the app's own surfaces ----------------------------------------
-
-  /// navy950 at .55: the app's pop-up dim (OccasionGreetingPopup's).
   static const scrim = Color(0x8C3D070C);
 
-  /// navy950 at .62: the exceptions' dim is a touch darker.
   static const scrimException = Color(0x9E3D070C);
   static const white = AppColors.surface;
 
-  /// The card the words sit on.
   static const card = AppColors.surface;
 
-  /// The title: Castilla Deep on the white card.
   static const title = AppColors.navy900;
 
-  /// The line under the title: slate-600 on the white card.
   static const subtitle = AppColors.slate600;
 
-  /// The main button: the app's primary, Castilla Deep with white type.
   static const button = AppColors.navy900;
   static const buttonInk = AppColors.surface;
 
-  /// navy950 at .4: the deep inner shade of navy and blue clay.
   static const navyShade = Color(0x663D070C);
 
   static const groundShadow = Color(0x66000000);
   static const dropShadow = Color(0x80000000);
   static const dropShadowSoft = Color(0x73000000);
 
-  /// navy950 at .6 / .55 / .35 / .4: the shadows a scene casts on the scrim.
   static const sceneShadow = Color(0x993D070C);
   static const sceneShadowLight = Color(0x8C3D070C);
   static const ticketShadow = Color(0x593D070C);
   static const ticketShadowDeep = Color(0x663D070C);
 
-  // Highlights and shades (white and black at the design's alphas).
   static const light25 = Color(0x40FFFFFF);
   static const light35 = Color(0x59FFFFFF);
   static const light40 = Color(0x66FFFFFF);
@@ -87,106 +49,79 @@ class StatusPopupColors {
   static const dark40 = Color(0x66000000);
   static const dark60 = Color(0x99000000);
 
-  // ---- Materials shared by every scene -------------------------------------
-
-  /// Castilla Red clay: the magnifier, printer, punch and clipboard.
   static const blueLight = AppColors.brand300;
   static const blue = AppColors.brand400;
   static const blueDeep = AppColors.brand500;
   static const blueSoft = AppColors.brand100;
 
-  /// brand900 at .4 and .38: the blue clay's inner shade.
   static const blueShade = Color(0x665C0B12);
   static const blueShadeSoft = Color(0x615C0B12);
 
-  /// The magnifier's lens: Blush at .55, shaded with brand600.
   static const lens = Color(0x8CFDF6F6);
   static const lensShade = Color(0x59A5182A);
 
-  /// Castilla Deep clay: the magnifier's handle, the stamp, the clip, the
-  /// flag's pole.
   static const navyClayLight = AppColors.navy600;
   static const navyClay = AppColors.navy800;
   static const navyDeep = AppColors.navy900;
   static const navySlot = AppColors.navy950;
   static const vent = AppColors.brand600;
 
-  /// Paper and tickets: Seal Gold's palest steps.
   static const paperTop = AppColors.gold50;
   static const paperBottom = AppColors.gold100;
   static const paperWhite = AppColors.surface;
   static const paperCream = AppColors.gold50;
 
-  /// gold600 at .28: the paper's inner shade.
   static const paperShade = Color(0x47B8860F);
   static const paperInk = AppColors.navy900;
   static const paperLine = AppColors.gold200;
 
-  /// The folder: Seal Gold clay.
   static const folderLight = AppColors.gold300;
   static const folderTab = AppColors.gold500;
   static const folderBack = AppColors.gold500;
   static const folderFrontLight = AppColors.gold200;
   static const folderFront = AppColors.gold400;
 
-  /// gold700 at .3 and .28.
   static const folderShade = Color(0x4D8C6210);
   static const folderFrontShade = Color(0x478C6210);
 
-  /// The reference on the folder's pill.
   static const folderInk = AppColors.navy900;
 
-  /// The lines on the papers.
   static const lineBlue = AppColors.brand200;
   static const lineBlueSoft = AppColors.brand50;
   static const lineGold = AppColors.gold200;
   static const lineGoldSoft = AppColors.gold100;
 
-  /// Sparkles.
   static const goldLight = AppColors.gold100;
   static const gold = AppColors.gold500;
   static const goldDeep = AppColors.gold600;
 
-  /// A "received / fine" tick: success green, as the app's accepted
-  /// documents (emerald700 icons) and Verified badges.
   static const successLight = AppColors.emerald500;
   static const success = AppColors.emerald700;
   static const successSpark = AppColors.emerald50;
 
-  /// The printer's lights.
   static const ledLight = AppColors.gold100;
   static const led = AppColors.gold500;
 
-  /// The claim ticket's lettering.
   static const ticketBottom = AppColors.gold100;
   static const ticketLabel = AppColors.gold700;
   static const ticketCode = AppColors.navy900;
   static const ticketDash = AppColors.gold400;
   static const ticketRule = AppColors.gold200;
 
-  /// The printer's screen.
   static const screenTop = AppColors.gold50;
   static const screenBottom = AppColors.gold100;
   static const screenShade = Color(0x47B8860F);
 
-  /// The punched hole and its chad.
   static const hole = AppColors.navy950;
   static const chad = AppColors.gold100;
 
-  /// The punch's pin.
   static const pinDark = AppColors.slate400;
   static const pinLight = AppColors.slate200;
 
-  // ---- 1 · Being checked: Under Verification's indigo ------------------------
-
-  /// The check that pops into the lens.
   static const verifyLight = AppColors.indigo500;
   static const verify = AppColors.indigo700;
   static const verifySpark = AppColors.indigo50;
 
-  // ---- 2 · Approved: Approved's emerald on a navy stamp ----------------------
-
-  /// The stamp: a Castilla Red knob, a navy neck and body, a navy950 rubber.
   static const knobLight = AppColors.brand300;
   static const knob = AppColors.brand500;
   static const neckDark = AppColors.navy700;
@@ -196,62 +131,42 @@ class StatusPopupColors {
   static const stamp = AppColors.navy900;
   static const rubber = AppColors.navy950;
 
-  /// The imprint, APPROVED and MUNICIPALITY OF CASTILLA: the Approved badge's ink
-  /// (emerald700), 6:1 on the cream paper.
   static const ink = AppColors.emerald700;
   static const inkDot = AppColors.emerald500;
 
-  /// The rings the slam sends out: the Approved badge's emerald and gold.
   static const ringAccent = AppColors.emerald500;
   static const ringGold = AppColors.gold400;
 
-  /// The dust puffs: white into a pale slate.
   static const puff = AppColors.slate200;
 
-  /// The stamp's shadow on the paper before it lands.
   static const stampShadow = Color(0x8C3D070C);
   static const stampShadowClear = Color(0x003D070C);
 
-  // ---- 3 · Ready to claim: Mark to Release / Ready for Release teal ----------
-
-  /// The check on the printer's screen and the ticket's box badge.
   static const releaseLight = AppColors.teal500;
   static const release = AppColors.teal700;
   static const releaseSpark = AppColors.teal50;
 
-  /// teal700 at .35 / .45: the teal clay's shade and drop shadow.
   static const releaseShade = Color(0x590F766E);
   static const releaseShadow = Color(0x730F766E);
 
-  // ---- 4 · Released (cyan) / Completed (green) -------------------------------
-
-  /// The band across the punched ticket, white type (large, bold): the
-  /// Released badge's cyan700, deepening to a derived cyan (same hue) ...
   static const releasedTop = AppColors.cyan700;
-  static const releasedBottom = Color(0xFF155E75); // derived: cyan700, deeper
-  static const releasedShade = Color(0x66083344); // derived: cyan, deepest, .4
+  static const releasedBottom = Color(0xFF155E75);
+  static const releasedShade = Color(0x66083344);
 
-  /// ... or, for a completed case, the Completed badge's green700.
   static const completedTop = AppColors.green700;
-  static const completedBottom = Color(0xFF166534); // derived: green700, deeper
-  static const completedShade = Color(0x66052E16); // derived: green, deepest, .4
+  static const completedBottom = Color(0xFF166534);
+  static const completedShade = Color(0x66052E16);
 
-  // ---- 5 · Flagged: Under Review's orange -----------------------------------
-
-  /// The clay flag.
-  static const flagLight = Color(0xFFFDBA74); // derived: orange500, lighter
+  static const flagLight = Color(0xFFFDBA74);
   static const flag = AppColors.orange500;
 
-  /// orange700 at .35: the flag's shade.
   static const flagShade = Color(0x59C2410C);
 
-  /// The "!" badge and the flagged row's wash, with ink at 5.9:1 and more.
   static const flagBadgeTop = AppColors.orange50;
-  static const flagBadge = Color(0xFFFED7AA); // derived: orange500, much lighter
-  static const flagHighlight = Color(0xFFFFEDD5); // derived: orange50, deeper
-  static const flagInk = Color(0xFF9A3412); // derived: orange700, deeper (type)
+  static const flagBadge = Color(0xFFFED7AA);
+  static const flagHighlight = Color(0xFFFFEDD5);
+  static const flagInk = Color(0xFF9A3412);
 
-  /// The clipboard: Castilla Red board, cream sheet, navy rows.
   static const boardLight = AppColors.brand300;
   static const board = AppColors.brand600;
   static const boardShade = Color(0x595C0B12);
@@ -260,28 +175,18 @@ class StatusPopupColors {
   static const sheetShade = Color(0x33B8860F);
   static const rowInk = AppColors.navy900;
 
-  // ---- The reason card -------------------------------------------------------
-
-  /// A Seal Gold panel inside the white card. The heading is the status
-  /// badge's own ink: orange700 for a flag, rose700 for a rejection.
   static const reasonFill = AppColors.gold50;
 
-  /// The reason panel's hairline.
   static const reasonEdge = AppColors.gold200;
   static const reasonHeadingFlag = AppColors.orange700;
   static const reasonHeadingRed = AppColors.rose700;
   static const reasonInk = AppColors.navy900;
 
-  // ---- 6 · Rejected: Rejected's rose ------------------------------------------
+  static const noteLight = Color(0xFFFAD4D4);
+  static const note = Color(0xFFEC8A8A);
+  static const noteInk = Color(0xFF6B1515);
 
-  /// The sticky note: the Rejected badge's rose, lightened for a note.
-  static const noteLight = Color(0xFFFAD4D4); // derived: rose500, much lighter
-  static const note = Color(0xFFEC8A8A); // derived: rose500, lighter
-  static const noteInk = Color(0xFF6B1515); // derived: rose700, deeper (type)
-
-  /// rose700 at .3.
   static const noteShade = Color(0x4DB91C1C);
 
-  /// The rose line on the sent-back paper.
-  static const lineRed = Color(0xFFF6CFCF); // derived: rose50, deeper
+  static const lineRed = Color(0xFFF6CFCF);
 }

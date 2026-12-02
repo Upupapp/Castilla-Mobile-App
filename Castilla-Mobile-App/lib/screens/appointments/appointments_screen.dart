@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/api_client.dart';
@@ -123,6 +124,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     }
   }
 
+  void _openDetails(Appointment a) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _DetailsSheet(appointment: a),
+  );
+
   @override
   Widget build(BuildContext context) =>
       LiveRefresh(topics: const {'appointments'}, onChange: (_) => _refreshQuietly(), child: _buildPage(context));
@@ -166,36 +173,31 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 AppSpacing.page,
               ),
               children: [
-                const Text(
-                  'Book a time with an office instead of waiting in line. The office confirms your booking. You can hold up to three upcoming appointments.',
-                  style: AppTypography.helper,
-                ),
-                const SizedBox(height: AppSpacing.lg),
                 AppButton(label: tr('Book an appointment'), icon: Icons.add_rounded, fullWidth: true, onPressed: _book),
                 const SizedBox(height: AppSpacing.sectionGap),
-                Text(tr('Upcoming'), style: AppTypography.sectionTitle),
-                const SizedBox(height: AppSpacing.headingGap),
+                _Heading(
+                  title: tr('Upcoming'),
+                  trailing: '${upcoming.length} of $maxUpcomingAppointments',
+                  trailingLabel: '${upcoming.length} of $maxUpcomingAppointments upcoming appointments you can hold',
+                ),
                 if (upcoming.isEmpty)
-                  Text(tr('You have no upcoming appointments.'), style: AppTypography.helper)
+                  _EmptyLine(icon: Icons.event_available_outlined, text: tr('You have no upcoming appointments.'))
                 else
                   for (final a in upcoming) ...[
-                    _AppointmentCard(
+                    _UpcomingCard(
                       appointment: a,
                       busy: _cancelling == a.ref,
                       onCancel: a.canCancel && _cancelling == null ? () => _cancel(a) : null,
+                      onOpen: () => _openDetails(a),
                     ),
                     const SizedBox(height: AppSpacing.itemGap),
                   ],
                 const SizedBox(height: AppSpacing.sectionGap),
-                Text(tr('Past'), style: AppTypography.sectionTitle),
-                const SizedBox(height: AppSpacing.headingGap),
+                _Heading(title: tr('Past')),
                 if (past.isEmpty)
-                  Text(tr('No past appointments yet.'), style: AppTypography.helper)
+                  _EmptyLine(icon: Icons.history_rounded, text: tr('No past appointments yet.'))
                 else
-                  for (final a in past) ...[
-                    _AppointmentCard(appointment: a),
-                    const SizedBox(height: AppSpacing.itemGap),
-                  ],
+                  _PastList(appointments: past, onOpen: _openDetails),
               ],
             ),
           );
@@ -204,6 +206,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 }
+
+/// The most upcoming appointments a resident holds at once (the server's
+/// TOO_MANY_APPOINTMENTS).
+const maxUpcomingAppointments = 3;
 
 /// An appointment status's colours: the appointment book's own closed set.
 (Color, Color) _statusColors(String status) => switch (status) {
@@ -214,94 +220,332 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   _ => (AppColors.rose700, AppColors.rose50),
 };
 
-class _AppointmentCard extends StatelessWidget {
-  const _AppointmentCard({required this.appointment, this.onCancel, this.busy = false});
+/// The time of day, "9:00 AM – 9:30 AM", else the server's own words.
+String _timeOf(Appointment a) {
+  final start = a.startTime;
+  final end = a.endTime;
+  if (start == null) return a.when ?? shortDate(a.date);
+  return end == null ? clock(start) : '${clock(start)} – ${clock(end)}';
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading({required this.title, this.trailing, this.trailingLabel});
+
+  final String title;
+  final String? trailing;
+  final String? trailingLabel;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.headingGap),
+    child: Row(
+      children: [
+        Expanded(child: Text(title, style: AppTypography.sectionTitle)),
+        if (trailing != null)
+          Text(trailing!, semanticsLabel: trailingLabel, style: AppTypography.labelText.copyWith(color: AppColors.textMuted)),
+      ],
+    ),
+  );
+}
+
+class _EmptyLine extends StatelessWidget {
+  const _EmptyLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    child: Row(
+      children: [
+        Icon(icon, size: AppSizes.iconBase, color: AppColors.textMuted),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text, style: AppTypography.helper)),
+      ],
+    ),
+  );
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip(this.status);
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = _statusColors(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
+      child: Text(status, style: AppTypography.labelText.copyWith(color: fg)),
+    );
+  }
+}
+
+/// A calendar leaf: month, day and weekday.
+class _DateTile extends StatelessWidget {
+  const _DateTile(this.date, {this.compact = false});
+
+  final DateTime date;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final month = DateFormat('MMM').format(date).toUpperCase();
+    return Semantics(
+      label: DateFormat('EEEE, MMMM d').format(date),
+      excludeSemantics: true,
+      child: Container(
+        width: compact ? 48 : 60,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: compact ? AppColors.slate100 : AppColors.brand50,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              month,
+              style: AppTypography.labelText.copyWith(
+                color: compact ? AppColors.slate600 : AppColors.brand600,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              '${date.day}',
+              style: (compact ? AppTypography.cardHeading : AppTypography.sectionTitle).copyWith(color: AppColors.navy900),
+            ),
+            if (!compact) Text(DateFormat('EEE').format(date), style: AppTypography.fine),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({required this.appointment, required this.onOpen, this.onCancel, this.busy = false});
 
   final Appointment appointment;
+  final VoidCallback onOpen;
   final VoidCallback? onCancel;
   final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final a = appointment;
-    final (fg, bg) = _statusColors(a.status);
     return AppCard(
+      onTap: onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _DateTile(a.date),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(a.place ?? 'Office', style: AppTypography.cardHeading),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      a.when ?? shortDate(a.date),
-                      style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: AppSizes.iconSm, color: AppColors.textMuted),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(_timeOf(a), style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600)),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _StatusChip(a.status),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
-                child: Text(a.status, style: AppTypography.labelText.copyWith(color: fg)),
-              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (a.schedule != null) Text(a.schedule!, style: AppTypography.helper),
-          if (a.location != null) Text(a.location!, style: AppTypography.helper),
-          if (a.purpose != null) Text('Purpose: ${a.purpose}', style: AppTypography.helper),
-          if (a.requestRef != null) Text('For request ${a.requestRef}', style: AppTypography.helper),
-          Text('Reference ${a.ref}', style: AppTypography.helper),
-          if (a.status == 'Cancelled' && a.cancelReason != null)
-            Text('Cancelled: ${a.cancelReason}', style: AppTypography.helper.copyWith(color: AppColors.rose700)),
-          if (a.upcoming || onCancel != null || busy) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                // As on the website: onto the phone's calendar, reminded the day before.
-                if (a.upcoming)
-                  TextButton.icon(
-                    onPressed: () => CalendarExport.offer(
-                      context,
-                      CalendarEntry(
-                        uid: '${a.ref}@castilla-lgu',
-                        title: 'Appointment: ${a.place ?? 'LGU Castilla'}',
-                        date: a.date,
-                        time: a.startTime == null ? null : '${a.startTime}-${a.endTime ?? ''}',
-                        place: [?a.place, ?a.location].join(', '),
-                        description: [
-                          if (a.purpose != null) 'Purpose: ${a.purpose}',
-                          'Reference ${a.ref}',
-                          'Bring a valid ID.',
-                        ].join('\n'),
-                      ),
-                    ),
-                    icon: const Icon(Icons.event_available_outlined, size: AppSizes.iconSm),
-                    label: Text(tr('Add to calendar')),
+          const Divider(height: 1, color: AppColors.border),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              // As on the website: onto the phone's calendar, reminded the day before.
+              TextButton.icon(
+                onPressed: () => CalendarExport.offer(
+                  context,
+                  CalendarEntry(
+                    uid: '${a.ref}@castilla-lgu',
+                    title: 'Appointment: ${a.place ?? 'LGU Castilla'}',
+                    date: a.date,
+                    time: a.startTime == null ? null : '${a.startTime}-${a.endTime ?? ''}',
+                    place: [?a.place, ?a.location].join(', '),
+                    description: [
+                      if (a.purpose != null) 'Purpose: ${a.purpose}',
+                      'Reference ${a.ref}',
+                      'Bring a valid ID.',
+                    ].join('\n'),
                   ),
-                if (onCancel != null || busy)
-                  TextButton.icon(
-                    onPressed: busy ? null : onCancel,
-                    icon: busy
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.event_busy_rounded, size: AppSizes.iconSm),
-                    label: const Text('Cancel appointment'),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.rose700),
-                  ),
-              ],
-            ),
-          ],
+                ),
+                icon: const Icon(Icons.event_available_outlined, size: AppSizes.iconSm),
+                label: Text(tr('Add to calendar')),
+              ),
+              if (onCancel != null || busy)
+                TextButton.icon(
+                  onPressed: busy ? null : onCancel,
+                  icon: busy
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.event_busy_rounded, size: AppSizes.iconSm),
+                  label: const Text('Cancel appointment'),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.rose700),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// Past appointments as rows in one card.
+class _PastList extends StatelessWidget {
+  const _PastList({required this.appointments, required this.onOpen});
+
+  final List<Appointment> appointments;
+  final ValueChanged<Appointment> onOpen;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: EdgeInsets.zero,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            for (var i = 0; i < appointments.length; i++) ...[
+              if (i > 0)
+                const Divider(height: 1, thickness: 1, indent: AppSpacing.lg + 48 + AppSpacing.md, color: AppColors.border),
+              _PastRow(appointment: appointments[i], onTap: () => onOpen(appointments[i])),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _PastRow extends StatelessWidget {
+  const _PastRow({required this.appointment, required this.onTap});
+
+  final Appointment appointment;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = appointment;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            _DateTile(a.date, compact: true),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.place ?? 'Office',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  ),
+                  Text(
+                    a.date.year == DateTime.now().year ? _timeOf(a) : '${a.date.year} · ${_timeOf(a)}',
+                    style: AppTypography.helper,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _StatusChip(a.status),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Everything about one appointment, label beside value.
+class _DetailRows extends StatelessWidget {
+  const _DetailRows(this.appointment);
+
+  final Appointment appointment;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = appointment;
+    final rows = <(String, String)>[
+      (tr('When'), a.when ?? '${shortDate(a.date)}, ${_timeOf(a)}'),
+      if (a.schedule != null) (tr('Service'), a.schedule!),
+      if (a.location != null) (tr('Where'), a.location!),
+      if (a.purpose != null) (tr('Purpose'), a.purpose!),
+      if (a.requestRef != null) (tr('Request'), a.requestRef!),
+      (tr('Reference'), a.ref),
+      if (a.status == 'Cancelled' && a.cancelReason != null) (tr('Why cancelled'), a.cancelReason!),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (label, value) in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 2, child: Text(label, style: AppTypography.helper)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(flex: 3, child: Text(value, style: AppTypography.bodyText)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DetailsSheet extends StatelessWidget {
+  const _DetailsSheet({required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.sheetPadding),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(appointment.place ?? 'Office', style: AppTypography.sectionTitle)),
+              const SizedBox(width: AppSpacing.sm),
+              _StatusChip(appointment.status),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _DetailRows(appointment),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Problem extends StatelessWidget {
@@ -816,7 +1060,18 @@ class _BookedView extends StatelessWidget {
           style: AppTypography.helper,
         ),
         const SizedBox(height: AppSpacing.sectionGap),
-        _AppointmentCard(appointment: a),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(a.place ?? 'Office', style: AppTypography.cardHeading),
+              const SizedBox(height: AppSpacing.sm),
+              _StatusChip(a.status),
+              const SizedBox(height: AppSpacing.md),
+              _DetailRows(a),
+            ],
+          ),
+        ),
         const SizedBox(height: AppSpacing.xl),
         AppButton(label: tr('Done'), fullWidth: true, onPressed: () => Navigator.of(context).pop(true)),
       ],

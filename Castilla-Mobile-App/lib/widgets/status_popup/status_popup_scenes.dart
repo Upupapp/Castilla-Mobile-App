@@ -6,37 +6,17 @@ import '../../theme/app_typography.dart';
 import '../../theme/status_popup_colors.dart';
 import 'clay.dart';
 
-/// The animated clay scenes of the status pop-ups: the Milagros app's design
-/// (its "Tulong status pop-ups", four steps and two exceptions), ported
-/// keyframe by keyframe and redrawn in Castilla's palette
-/// ([StatusPopupColors]): a navy and Castilla Red stamp inking "APPROVED /
-/// MUNICIPALITY OF CASTILLA", Seal Gold folders and tickets, success green
-/// checks, an danger red fix-it note. Each scene is a pure function of [ms],
-/// the pop-up's clock in milliseconds, so the overlay drives them from one
-/// controller and reduced motion simply paints the last frame. Positions
-/// are the design's px inside its stage.
-///
-/// Every animation below names its CSS source: `@keyframes`, duration,
-/// timing function and delay. The timings are the design's, unchanged.
-
 typedef C = StatusPopupColors;
 
-/// Timings shared with the overlay: when the text, button and Close
-/// appear, and how long the whole scene runs.
 class SceneTiming {
   final double textAt;
   final double buttonAt;
   final double closeAt;
   final double total;
-  /// The scene's own height, the most the pop-up card gives it.
   final double stageHeight;
 
-  /// The exceptions' reason card rises between the text and the buttons.
   final double? cardAt;
 
-  /// A loop that keeps running after the clock ends (`infinite`), as one
-  /// period in ms: the flag waving, the sticky note fluttering. The scene
-  /// reads it from the same `ms`, which then runs past [total].
   final double? loopPeriod;
 
   const SceneTiming({
@@ -50,21 +30,18 @@ class SceneTiming {
   });
 
   static SceneTiming of(StatusPopupKind kind) => switch (kind) {
-    // kRise 2.7s / 2.85s, kFade 2.7s (+300ms), sparkles end 3.22s.
     StatusPopupKind.verification => const SceneTiming(
       textAt: 2700,
       buttonAt: 2850,
       closeAt: 2700,
       total: 3250,
     ),
-    // pRise 1.75s / 1.9s, pFade 2.2s.
     StatusPopupKind.approved => const SceneTiming(
       textAt: 1750,
       buttonAt: 1900,
       closeAt: 2200,
       total: 2500,
     ),
-    // cRise 3.1s / 3.25s, cFade 3.25s. Then the ticket floats (cFloat).
     StatusPopupKind.release => const SceneTiming(
       textAt: 3100,
       buttonAt: 3250,
@@ -72,14 +49,12 @@ class SceneTiming {
       total: 3650,
       stageHeight: 400,
     ),
-    // zRise 2.05s / 2.2s, zFade 2.5s.
     StatusPopupKind.released => const SceneTiming(
       textAt: 2050,
       buttonAt: 2200,
       closeAt: 2500,
       total: 2800,
     ),
-    // fRise 2s / 2.15s / 2.3s, fFade 2.4s. fWave 1.1s infinite.
     StatusPopupKind.flagged => const SceneTiming(
       textAt: 2000,
       cardAt: 2150,
@@ -89,8 +64,6 @@ class SceneTiming {
       stageHeight: 250,
       loopPeriod: 1100,
     ),
-    // jRise 1.85s / 2s / 2.15s, jFade 2.2s. jFlutter 2.6s infinite.
-    // The buttons' rise ends last, at 2.53s.
     StatusPopupKind.rejected => const SceneTiming(
       textAt: 1850,
       cardAt: 2000,
@@ -106,7 +79,6 @@ class SceneTiming {
 const _pop = [0.0, 0.7, 1.0];
 const _popOpacity = [0.0, 1.0, 1.0];
 
-/// `@keyframes kPop/pPop/zPop` (scale 0 -> 1.18 -> 1, opacity 0 -> 1).
 Widget _popIn(CssAnim a, double ms, Widget child, {double peak = 1.18}) {
   final s = anim(a, ms, _pop, [0, peak, 1], base: 1);
   final o = anim(a, ms, _pop, _popOpacity, base: 1);
@@ -127,9 +99,6 @@ Widget _bubble(double size, Color light, Color dark) => ClayBox(
 
 const _check = InsetShadow(2, 3, 4, C.light45);
 
-/// 1 · Being checked, "Case file search": the Seal Gold folder drops in,
-/// a Castilla Red magnifier searches over it and a green check pops into the
-/// lens.
 class VerificationScene extends StatelessWidget {
   final double ms;
   final StatusPopupContent content;
@@ -431,8 +400,6 @@ class VerificationScene extends StatelessWidget {
   );
 }
 
-/// 2 · Approved, "The official stamp": the paper rises, the stamp winds up
-/// and slams, APPROVED inks in, a gold ring ripples and puffs fly.
 class ApprovedScene extends StatelessWidget {
   final double ms;
   final StatusPopupContent content;
@@ -573,8 +540,6 @@ class ApprovedScene extends StatelessWidget {
                 child: Container(
                   width: 140,
                   height: 52,
-                  // radial-gradient(closest-side, ...): an ellipse filling
-                  // the box.
                   decoration: const BoxDecoration(
                     gradient: RadialGradient(
                       colors: [C.stampShadow, C.stampShadowClear],
@@ -603,8 +568,6 @@ class ApprovedScene extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    // The municipality's imprint: APPROVED, and the municipality's name
-                    // under it, as a municipal rubber stamp reads.
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Column(
@@ -682,7 +645,6 @@ class ApprovedScene extends StatelessWidget {
     );
   }
 
-  /// `@keyframes pRing`: scale .5 -> 1.7 while it fades from .9.
   Widget _ring(
     double w,
     double h,
@@ -713,7 +675,6 @@ class ApprovedScene extends StatelessWidget {
     );
   }
 
-  /// `@keyframes pPuff`: a dust puff drifts out and fades.
   Widget _puff(double size, double dx, double dy, double dur, double delay) {
     final a = CssAnim.forwards(dur, delay: delay, curve: CssEase.easeOut);
     if (!a.active(ms)) return const SizedBox.shrink();
@@ -793,7 +754,6 @@ class ApprovedScene extends StatelessWidget {
   );
 }
 
-/// The claim ticket card shared by scenes 3 and 4.
 class _TicketCard extends StatelessWidget {
   final double width;
   final double height;
@@ -828,8 +788,6 @@ class _TicketCard extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // The design's fixed-height ticket: content that runs past the
-            // bottom (large text) is cut by the ticket's edge, not reflowed.
             Positioned.fill(
               child: Padding(
                 padding: padding,
@@ -848,7 +806,6 @@ class _TicketCard extends StatelessWidget {
   );
 }
 
-/// [ticket] with the design's `filter: drop-shadow(...)` behind its shape.
 Widget _withTicketShadow(
   Widget ticket, {
   required Size size,
@@ -873,13 +830,9 @@ Widget _withTicketShadow(
   ],
 );
 
-/// 3 · Mark to Release, "Claim ticket": the printer buzzes, the ticket
-/// feeds out with the claim code letter by letter, tears off and floats.
 class ReleaseScene extends StatelessWidget {
   final double ms;
 
-  /// The idle float after the scene (`cFloat 3s ease-in-out infinite`),
-  /// 0..1 through one cycle; 0 under reduced motion.
   final double float;
   final StatusPopupContent content;
   const ReleaseScene({
@@ -952,7 +905,6 @@ class ReleaseScene extends StatelessWidget {
                 ),
               ),
             ),
-            // Only the printed part casts a shadow.
             size: const Size(180, 197),
             notchAt: .7,
             color: C.ticketShadow,
@@ -963,7 +915,6 @@ class ReleaseScene extends StatelessWidget {
       ),
     );
 
-    // Printer: cIn, overridden by cAway once it starts.
     const inStops = [0.0, .55, .75, 1.0];
     final away = _away.active(ms);
     final printer = away
@@ -1007,7 +958,6 @@ class ReleaseScene extends StatelessWidget {
             ),
           );
 
-    // Ground shadow: cFade, then cShadowMove slides it under the ticket.
     const move = CssAnim.forwards(520, delay: 2750, curve: CssEase.easeInOut);
     final shadowMoving = move.active(ms);
     final shadow = CssTransform(
@@ -1140,8 +1090,6 @@ class ReleaseScene extends StatelessWidget {
     );
   }
 
-  /// `@keyframes cChar`: each character bounces in, 70ms apart from 1.55s.
-  /// Codes longer than the design's nine characters keep the same pace.
   Widget _char(String ch, int i) {
     final a = CssAnim(220, delay: 1550 + 70.0 * i, curve: CssEase.pop);
     final o = anim(a, ms, const [0, 1], const [0, 1], base: 1);
@@ -1338,8 +1286,6 @@ class ReleaseScene extends StatelessWidget {
   }
 }
 
-/// 4 · Released, "Ticket punched": the ticket drops, a clay hole punch
-/// chomps it, paper bits fall and a RELEASED band slaps across.
 class ReleasedScene extends StatelessWidget {
   final double ms;
   final StatusPopupContent content;
@@ -1453,7 +1399,6 @@ class ReleasedScene extends StatelessWidget {
   }
 
   Widget _ticket() {
-    // The band is the status badge's colour: Released cyan, Completed green.
     final completed = content.ribbonText == 'COMPLETED';
     final ribbonScale = anim(
       _ribbon,
@@ -1629,11 +1574,8 @@ class ReleasedScene extends StatelessWidget {
   );
 }
 
-/// `cubic-bezier(.3,1.6,.5,1)`: the checklist badges' pop.
 const _badgeCurve = Cubic(0.3, 1.6, 0.5, 1);
 
-/// `@keyframes fDrop` / `jDrop` (the same keyframes): falls from 300px
-/// above, squashes on landing, settles.
 CssTransform _exceptionDrop(CssAnim a, double ms) {
   const stops = [0.0, .6, .8, 1.0];
   return CssTransform(
@@ -1646,20 +1588,10 @@ CssTransform _exceptionDrop(CssAnim a, double ms) {
 double _exceptionDropOpacity(CssAnim a, double ms) =>
     anim(a, ms, const [0, .6, 1], const [0, 1, 1], base: 1);
 
-/// 5 · Flagged for requirement, "Flagged checklist": the clipboard drops
-/// in, its rows slide in and tick green, each flagged row turns gold,
-/// wiggles, and a clay flag pops up beside it and waves.
-///
-/// The rows are the application's own requirements ([StatusPopupContent.
-/// checklist]); the design had four sample rows.
-/// Its timings are kept for rows in the same places; a flagged row in any
-/// place gets the flagged row's sequence, a little later for each further
-/// flag.
 class FlaggedScene extends StatelessWidget {
   final double ms;
   final StatusPopupContent content;
 
-  /// Reduced motion: the loops rest at their first frame.
   final bool still;
   const FlaggedScene({
     super.key,
@@ -1670,10 +1602,8 @@ class FlaggedScene extends StatelessWidget {
 
   static const _drop = CssAnim(620, delay: 250, curve: CssEase.drop);
 
-  /// Each row's `fRow` delay: .7s, .9s, 1.1s, 1.3s.
   static double rowAt(int i) => 700 + 200.0 * i;
 
-  /// Each green tick's `fPop` delay: .85s, 1.05s, (1.25s), 1.4s.
   static double tickAt(int i) =>
       const <double>[850, 1050, 1250, 1400][i.clamp(0, 3)];
 
@@ -1681,11 +1611,8 @@ class FlaggedScene extends StatelessWidget {
   static const _flaggedRow = 38.0;
   static const _rowGap = 6.0;
 
-  /// The paper's inside height (178 less 12px top and bottom).
   static const _room = 154.0;
 
-  /// A flagged row is 38px (7px padding); with several flagged rows it
-  /// gives up a little padding so four rows still fit on the paper.
   static double flaggedRowHeight(List<ChecklistRow> rows) {
     final flagged = rows.where((r) => r.flagged).length;
     if (flagged == 0) return _flaggedRow;
@@ -1699,8 +1626,6 @@ class FlaggedScene extends StatelessWidget {
     final rows = content.checklist;
     final drop = _exceptionDrop(_drop, ms);
     final flaggedHeight = flaggedRowHeight(rows);
-    // Where each flagged row sits on the stage, for its flag: the paper
-    // starts 46px down (board 16 + 30), its rows 12px inside.
     final flags = <(double top, int k)>[];
     var y = 46.0 + 12;
     var k = 0;
@@ -1741,8 +1666,6 @@ class FlaggedScene extends StatelessWidget {
               drop.apply(_clipboard(rows)),
             ),
           ),
-          // Later flags are drawn first, so the top flag's cloth stays in
-          // front of the pole below it.
           for (final (top, k) in flags.reversed) at(222, top - 68, _flag(k)),
         ],
       ),
@@ -1803,7 +1726,6 @@ class FlaggedScene extends StatelessWidget {
               ),
             ),
           ),
-          // The clip, over the paper.
           at(
             62,
             -14,
@@ -1824,7 +1746,6 @@ class FlaggedScene extends StatelessWidget {
     );
   }
 
-  /// `fRow 260ms ease-out <delay> both`: slides in from 12px left.
   Widget _slideIn(int i, Widget child) {
     final a = CssAnim(260, delay: rowAt(i), curve: CssEase.easeOut);
     return fade(
@@ -1892,8 +1813,6 @@ class FlaggedScene extends StatelessWidget {
     ),
   );
 
-  /// The flagged row: `fRow`, then `fHi` (amber wash, forwards) and
-  /// `fWiggle` (no fill), with the "!" badge popping at 1.5s.
   Widget _flaggedRowWidget(ChecklistRow row, int i, int k, double height) {
     final shift = 150.0 * k;
     final hi = CssAnim.forwards(
@@ -1921,7 +1840,6 @@ class FlaggedScene extends StatelessWidget {
           height: height,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            // rgba(255,255,255,0) -> #FFF0C7, as CSS blends it.
             color: C.flagHighlight.withValues(alpha: wash.clamp(0.0, 1.0)),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1959,8 +1877,6 @@ class FlaggedScene extends StatelessWidget {
     );
   }
 
-  /// The clay flag: `fPole` grows it from the bottom of the pole, then
-  /// `fWave 1.1s ease-in-out 2s infinite` waves the cloth.
   Widget _flag(int k) {
     final shift = 150.0 * k;
     final pole = CssAnim(420, delay: 1600 + shift, curve: CssEase.pop);
@@ -1982,7 +1898,6 @@ class FlaggedScene extends StatelessWidget {
     return fade(
       anim(pole, ms, const [0, .7, 1], const [0, 1, 1], base: 1),
       Transform(
-        // transform-origin: 4px 100%.
         alignment: const Alignment(4 / 24 - 1, 1),
         transform: Matrix4.diagonal3Values(
           1,
@@ -2009,7 +1924,6 @@ class FlaggedScene extends StatelessWidget {
                 5,
                 4,
                 Transform(
-                  // transform-origin: 0 50%; skewY() then scaleX().
                   alignment: Alignment.centerLeft,
                   transform: Matrix4.skewY(skew * 3.141592653589793 / 180)
                     ..scaleByDouble(squeeze, 1, 1, 1),
@@ -2036,11 +1950,6 @@ class FlaggedScene extends StatelessWidget {
   }
 }
 
-/// 6 · Rejected, "Fix-it note": the folder from Verified drops in, a paper
-/// slides out, an danger red sticky note slaps on and flutters, and the folder
-/// gives a small sigh. The note's words are [StatusPopupContent.noteText]
-/// ("Not approved"), not the design's "Needs a fix": a rejected
-/// application cannot be fixed and sent again.
 class RejectedScene extends StatelessWidget {
   final double ms;
   final StatusPopupContent content;
@@ -2228,14 +2137,11 @@ class RejectedScene extends StatelessWidget {
             ],
           ),
         ),
-        // right: -18px; top: -14px.
         at(148 + 18 - 70, -14, _note()),
       ],
     ),
   );
 
-  /// `jSlap` (rotate 20deg scale 1.7 -> 6deg .95 -> 8deg 1), then
-  /// `jFlutter` (8deg -> 4deg -> 8deg) for as long as the pop-up is open.
   Widget _note() {
     final double rotate;
     final double scale;
@@ -2255,7 +2161,6 @@ class RejectedScene extends StatelessWidget {
     return fade(
       anim(_slap, ms, const [0, .65, 1], const [0, 1, 1], base: 1),
       Transform(
-        // transform-origin: 30% 0.
         alignment: const Alignment(-0.4, -1),
         transform: Matrix4.rotationZ(rotate * 3.141592653589793 / 180)
           ..scaleByDouble(scale, scale, 1, 1),

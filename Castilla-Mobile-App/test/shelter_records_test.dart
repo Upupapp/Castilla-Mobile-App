@@ -148,6 +148,11 @@ void main() {
 
     expect(sent.where((r) => r.method == 'POST').single.body, {'received': true});
     expect(find.text('Did your family receive this?'), findsNothing);
+    // The item moves to Relief Released, marked Received; its details say so.
+    expect(find.text('Relief Released'), findsOneWidget);
+    expect(find.text('Received'), findsOneWidget);
+    await tester.tap(find.text('2 pack Family Food Pack'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('You confirmed this was received'), findsOneWidget);
   });
 
@@ -192,8 +197,12 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: MyShelterScreen()));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Report a mistake').first);
-    await tester.tap(find.text('Report a mistake').first);
+    // A stay's details hold its reference, dates and family, and Report a mistake.
+    await tester.ensureVisible(find.text('Poblacion Elementary School'));
+    await tester.tap(find.text('Poblacion Elementary School'));
+    await tester.pumpAndSettle();
+    expect(find.text('EVF-2026-00001'), findsOneWidget);
+    await tester.tap(find.text('Report a mistake'));
     await tester.pumpAndSettle();
 
     // Send stays off until there is something to send.

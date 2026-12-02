@@ -6,16 +6,6 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'castilla_art.dart';
 
-/// The parts every pop-up shares, in the app's 2026-12 "Takipsilim" design
-/// (owner, 2026-12-03): the status pop-ups (lib/widgets/status_popup/), the
-/// birthday pop-up and the LGU's occasion greetings.
-///
-/// A white card, rounded 24, on a soft shadow. Its top is a Castilla Deep
-/// band with the faint gold banig weave and a gold edge, like Home's header
-/// and the Profile card; the picture of the moment (the clay scene, the
-/// cake, the officer's poster) sits on it. Below, on white: a gold eyebrow,
-/// the title in Castilla Deep, the message in slate, and the main action as
-/// the app's primary button (Castilla Deep, white type, rounded 14).
 class PopupCard extends StatelessWidget {
   const PopupCard({super.key, required this.width, required this.maxHeight, required this.child});
 
@@ -25,7 +15,6 @@ class PopupCard extends StatelessWidget {
 
   static const radius = 24.0;
 
-  /// The card's soft lift off the dimmed page.
   static final shadow = [
     BoxShadow(
       color: AppColors.navy950.withValues(alpha: 0.30),
@@ -49,15 +38,12 @@ class PopupCard extends StatelessWidget {
   );
 }
 
-/// The card's Castilla Deep band: a deep gradient, the banig weave in gold
-/// at 7 %, and a 3 pt gold edge along the bottom.
 class PopupBand extends StatelessWidget {
   const PopupBand({super.key, required this.child, this.padding = EdgeInsets.zero});
 
   final Widget child;
   final EdgeInsets padding;
 
-  /// The gold edge's thickness, kept clear of the band's content.
   static const edge = 3.0;
 
   @override
@@ -94,16 +80,13 @@ class _BandPainter extends CustomPainter {
   bool shouldRepaint(_BandPainter old) => false;
 }
 
-/// Close (X) on the band: a 44 pt round target, white on a faint white disc.
 class PopupCloseButton extends StatelessWidget {
   const PopupCloseButton({super.key, required this.onPressed, this.buttonKey});
 
   final VoidCallback onPressed;
 
-  /// A key for the tappable button itself, for tests and frame captures.
   final Key? buttonKey;
 
-  /// Announced as one labelled button ("Close"), not only by its tooltip.
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -124,9 +107,6 @@ class PopupCloseButton extends StatelessWidget {
   );
 }
 
-/// The pop-up's main action: the app's primary button (AppButton.primary)
-/// at the large height, full width. Unlike AppButton it lets a long label
-/// (in Filipino especially) take a second line rather than lose its end.
 class PopupPrimaryButton extends StatefulWidget {
   const PopupPrimaryButton({super.key, required this.label, required this.onPressed});
 
@@ -202,15 +182,12 @@ class _PopupPrimaryButtonState extends State<PopupPrimaryButton> {
   }
 }
 
-/// A pop-up's quieter actions under the main one ("Salamat!", "Tingnan sa
-/// Balita"): Castilla Deep text, a full 44 pt target.
 class PopupTextButton extends StatelessWidget {
   const PopupTextButton({super.key, required this.label, required this.onPressed, this.muted = false});
 
   final String label;
   final VoidCallback onPressed;
 
-  /// Slate rather than Castilla Deep, for "close" kinds of action.
   final bool muted;
 
   @override
@@ -225,7 +202,6 @@ class PopupTextButton extends StatelessWidget {
   );
 }
 
-/// The gold eyebrow over a pop-up's title ("MALIGAYANG KAARAWAN").
 class PopupEyebrow extends StatelessWidget {
   const PopupEyebrow(this.text, {super.key, this.semanticsLabel});
 
@@ -247,7 +223,6 @@ class PopupEyebrow extends StatelessWidget {
   );
 }
 
-/// A pop-up's title: Inter, bold, Castilla Deep.
 const popupTitleStyle = TextStyle(
   fontFamily: AppTypography.sans,
   fontSize: AppTextSize.section,
@@ -256,7 +231,6 @@ const popupTitleStyle = TextStyle(
   color: AppColors.navy900,
 );
 
-/// A pop-up's message: Inter, slate-600 (AA on white).
 const popupMessageStyle = TextStyle(
   fontFamily: AppTypography.sans,
   fontSize: AppTextSize.body,
