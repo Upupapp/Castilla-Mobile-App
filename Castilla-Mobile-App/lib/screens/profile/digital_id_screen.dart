@@ -23,6 +23,7 @@ import '../../utils/castilla_seal.dart';
 import '../../utils/protected_action.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/castilla_art.dart' show paintWeave;
 import '../../widgets/app_date_field.dart';
 import '../../widgets/app_dialogs.dart';
 import '../../widgets/app_text_field.dart';
@@ -935,7 +936,11 @@ class _CardFront extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.navy900,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.navy800, AppColors.navy900, AppColors.navy950],
+        ),
         borderRadius: BorderRadius.circular(_cardRadius),
         boxShadow: _cardShadow,
       ),
@@ -1158,6 +1163,9 @@ class _CardFrontPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    // The faint banig weave and a gold top edge (2026-12 redesign).
+    paintWeave(canvas, size, AppColors.gold300.withValues(alpha: 0.07));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, 3), Paint()..color = AppColors.gold500);
     final rings = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1

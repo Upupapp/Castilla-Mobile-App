@@ -27,10 +27,12 @@ import 'received_records_screen.dart';
 import 'resident_profile/resident_profile_overview_screen.dart';
 import 'settings_screen.dart';
 import '../../theme/app_typography.dart';
+import '../../widgets/castilla_art.dart';
 import '../../models/identity_status.dart';
 import '../../widgets/identity_status_panel.dart';
 
 import '../../l10n/tr.dart';
+
 /// Profile hub — account summary + links to everything that doesn't get
 /// its own bottom-nav tab (Balita/Events, Directory, Risk Reduction,
 /// Settings), matching the Web Admin topbar's avatar-dropdown pattern
@@ -74,11 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // not the resident's photo yet; the phone's copy of it is not shown.
     final serverPhoto = session.photo;
     final unapproved = serverPhoto != null && (serverPhoto.isPending || serverPhoto.isRejected);
-    final photo = profileImageFor(
-      account,
-      unapproved ? null : residentProfile.personal,
-      approvedUrl: serverPhoto?.approvedUrl,
-    );
+    final photo = profileImageFor(account, unapproved ? null : residentProfile.personal, approvedUrl: serverPhoto?.approvedUrl);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -92,86 +90,118 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             // The account card (2026-10 refresh): navy, the photo in a gold
             // ring, the completeness bar in gold.
+            // The 2026-12 redesign: Castilla Deep with the faint gold weave
+            // and the seal in the corner; text never sits on a photo.
             Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.xl + AppSpacing.xs),
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppColors.navy900, AppColors.navy700, AppColors.brand800],
+                  colors: [AppColors.navy800, AppColors.navy900, AppColors.navy950],
                 ),
                 boxShadow: AppShadows.float,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(color: AppColors.gold400, shape: BoxShape.circle),
-                        child: CircleAvatar(
-                          radius: 32,
-                          backgroundColor: AppColors.navy700,
-                          backgroundImage: photo,
-                          onBackgroundImageError: photo != null ? (error, stackTrace) {} : null,
-                          child: photo == null
-                              ? Text(
-                                  account.initials,
-                                  style: const TextStyle(fontSize: AppTextSize.section, fontWeight: FontWeight.w700, color: AppColors.surface),
-                                )
-                              : null,
+                  Positioned.fill(
+                    child: CustomPaint(painter: WeavePainter(color: AppColors.gold300.withValues(alpha: 0.07))),
+                  ),
+                  Positioned(
+                    right: -48,
+                    top: -36,
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: 0.08,
+                        child: Image.asset(
+                          'assets/images/Logo/castilla-seal.png',
+                          width: 190,
+                          excludeFromSemantics: true,
+                          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Text(
-                              account.fullName,
-                              style: const TextStyle(fontSize: AppTextSize.section, fontWeight: FontWeight.w700, color: AppColors.surface),
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(color: AppColors.gold400, shape: BoxShape.circle),
+                              child: CircleAvatar(
+                                radius: 32,
+                                backgroundColor: AppColors.navy700,
+                                backgroundImage: photo,
+                                onBackgroundImageError: photo != null ? (error, stackTrace) {} : null,
+                                child: photo == null
+                                    ? Text(
+                                        account.initials,
+                                        style: const TextStyle(fontSize: AppTextSize.section, fontWeight: FontWeight.w700, color: AppColors.surface),
+                                      )
+                                    : null,
+                              ),
                             ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Citizen Account · Brgy. ${barangayDisplayName(account.barangay)}',
-                              style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.78)),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              account.id,
-                              style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.78)),
+                            const SizedBox(width: AppSpacing.lg),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    account.fullName,
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.display,
+                                      fontSize: AppTextSize.section,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.surface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    'Citizen Account · Brgy. ${barangayDisplayName(account.barangay)}',
+                                    style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.9)),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    account.id,
+                                    style: const TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()], color: AppColors.gold300),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                    child: LinearProgressIndicator(
-                      value: account.profileCompleteness / 100,
-                      minHeight: 7,
-                      backgroundColor: AppColors.surface.withValues(alpha: 0.15),
-                      valueColor: const AlwaysStoppedAnimation(AppColors.gold400),
+                        const SizedBox(height: AppSpacing.xl),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: LinearProgressIndicator(
+                            value: account.profileCompleteness / 100,
+                            minHeight: 7,
+                            backgroundColor: AppColors.surface.withValues(alpha: 0.15),
+                            valueColor: const AlwaysStoppedAnimation(AppColors.gold400),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          // Names the form it measures — see home_screen.dart's
+                          // Account Details tile.
+                          'Account details ${account.profileCompleteness}% complete',
+                          style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.9)),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        AppButton(
+                          label: tr('Edit Profile'),
+                          icon: Icons.edit_outlined,
+                          variant: AppButtonVariant.gold,
+                          fullWidth: true,
+                          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    // Names the form it measures — see home_screen.dart's
-                    // Account Details tile.
-                    'Account details ${account.profileCompleteness}% complete',
-                    style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.78)),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    label: tr('Edit Profile'),
-                    icon: Icons.edit_outlined,
-                    variant: AppButtonVariant.gold,
-                    fullWidth: true,
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
                   ),
                 ],
               ),
@@ -224,16 +254,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ResidentProfileStatusCard(
                 profile: residentProfile,
                 percent: account.profileCompleteness,
-                onTap: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
               ),
             ),
             // With the resident's own records, not after the section break.
             MenuListTile(
               icon: Icons.home_work_outlined,
               label: 'Household & Family',
-              onTap: () =>
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
             ),
             // What the offices recorded for them, and what they filed (2026-10-13).
             MenuListTile(
@@ -276,7 +304,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // device, and there is no backend holding a copy — so the old
                   // "you can sign back in anytime" would have been a promise the
                   // app cannot keep.
-                  message: 'Your profile, photo, requests and uploaded documents will be removed '
+                  message:
+                      'Your profile, photo, requests and uploaded documents will be removed '
                       'from this device. You can register or sign in again anytime.',
                   confirmLabel: tr('Sign Out'),
                   danger: true,

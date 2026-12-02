@@ -93,65 +93,17 @@ class ClayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
+    // Flat (2026-12 redesign): a softly tinted tile, blush or ivory, with a
+    // warm hairline; no gloss or lift.
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: r,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.surface, AppColors.slate50, AppColors.brand50],
-          stops: [0, 0.5, 1],
-        ),
-        border: Border.all(color: AppColors.surface, width: 1.5),
-        boxShadow: [
-          // Wide and soft: the lift.
-          BoxShadow(color: AppColors.navy800.withValues(alpha: 0.20), blurRadius: 22, offset: const Offset(0, 12), spreadRadius: -4),
-          // Tight: where it touches the card.
-          BoxShadow(color: AppColors.navy800.withValues(alpha: 0.12), blurRadius: 4, offset: const Offset(0, 3)),
-        ],
+        borderRadius: BorderRadius.circular(radius),
+        color: warm ? AppColors.gold50 : AppColors.brand50,
+        border: Border.all(color: AppColors.navy900.withValues(alpha: 0.08)),
       ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: Stack(
-          children: [
-            // The inner shade along the lower edge that makes it read as
-            // soft and rounded rather than flat.
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.surface.withValues(alpha: 0),
-                      (warm ? AppColors.gold200 : AppColors.brand100).withValues(alpha: warm ? 0.70 : 0.80),
-                    ],
-                    stops: const [0.50, 1],
-                  ),
-                ),
-              ),
-            ),
-            // The pooled highlight in the upper-left: the inflated look.
-            Positioned(
-              left: -size * 0.15,
-              top: -size * 0.20,
-              width: size * 0.85,
-              height: size * 0.70,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [AppColors.surface, AppColors.surface.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-            Center(child: child),
-          ],
-        ),
-      ),
+      child: Center(child: child),
     );
   }
 }
@@ -264,64 +216,36 @@ class GlassSurface extends StatelessWidget {
         tintAlpha = 0.95,
         tintEndAlpha = 0.94;
 
-  /// A clear but soft navy shadow: the card lifts off the quiet page.
+  /// A soft, warm shadow: the card lifts just off the ivory page.
   static List<BoxShadow> get shadow => [
-    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 10), spreadRadius: -6),
-    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.06), blurRadius: 3, offset: const Offset(0, 1)),
+    BoxShadow(color: AppColors.navy950.withValues(alpha: 0.05), blurRadius: 24, offset: const Offset(0, 8)),
+    BoxShadow(color: AppColors.navy950.withValues(alpha: 0.05), blurRadius: 2, offset: const Offset(0, 1)),
   ];
 
   /// The glass layer floats a little higher than a clean card.
   static List<BoxShadow> get glassShadow => [
-    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.11), blurRadius: 28, offset: const Offset(0, 12), spreadRadius: -6),
-    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1)),
+    BoxShadow(color: AppColors.navy950.withValues(alpha: 0.07), blurRadius: 28, offset: const Offset(0, 10)),
+    BoxShadow(color: AppColors.navy950.withValues(alpha: 0.05), blurRadius: 2, offset: const Offset(0, 1)),
   ];
 
   @override
   Widget build(BuildContext context) {
+    // The Takipsilim card (2026-12 redesign): solid white on the ivory page,
+    // a warm hairline edge and a soft shadow. A tinted card (an alert) takes
+    // a light wash of its tint; a panel over a coloured ground ([opacity]
+    // below 1) stays translucent.
     final r = BorderRadius.circular(radius);
-    Widget body = Stack(
-      children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.surface.withValues(alpha: baseAlpha * opacity),
-                  (tint ?? AppColors.surface).withValues(alpha: tintAlpha * opacity),
-                  (tintEnd ?? AppColors.brand50).withValues(alpha: tintEndAlpha * opacity),
-                ],
-                stops: const [0, 0.55, 1],
-              ),
-            ),
-          ),
-        ),
-        // The sheen: soft light pooled in the upper-left. The crisp diagonal
-        // glare band it used to have is gone — too glossy for a government
-        // app, and it ran across text.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: r,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.surface.withValues(alpha: glass ? 0.85 : 0.60), AppColors.surface.withValues(alpha: 0.0)],
-                  stops: [0, glass ? 0.45 : 0.35],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(padding: padding, child: child),
-        Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _GlassRimPainter(radius, rim, glass)))),
-      ],
+    final face = tint == null ? AppColors.surface : Color.lerp(AppColors.surface, tint, 0.06)!;
+    Widget body = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        color: face.withValues(alpha: opacity < 1 ? opacity * baseAlpha : 1),
+        border: Border.all(color: rim?.withValues(alpha: 0.5) ?? AppColors.navy900.withValues(alpha: 0.08)),
+      ),
+      child: Padding(padding: padding, child: child),
     );
     if (blur) {
-      body = BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: glass ? 10 : 14, sigmaY: glass ? 10 : 14), child: body);
+      body = BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14), child: body);
     }
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -329,8 +253,8 @@ class GlassSurface extends StatelessWidget {
         boxShadow: glow == null
             ? (glass ? glassShadow : shadow)
             : [
-                BoxShadow(color: glow!.withValues(alpha: 0.22), blurRadius: 30, offset: const Offset(0, 14), spreadRadius: -8),
-                BoxShadow(color: AppColors.navy900.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, 1)),
+                BoxShadow(color: glow!.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10), spreadRadius: -6),
+                BoxShadow(color: AppColors.navy950.withValues(alpha: 0.05), blurRadius: 2, offset: const Offset(0, 1)),
               ],
       ),
       child: ClipRRect(borderRadius: r, child: body),
@@ -338,40 +262,32 @@ class GlassSurface extends StatelessWidget {
   }
 }
 
-/// The glass edge: a rim lit white at the top-left, fading toward the
-/// bottom-right into a cool blue and a hint of gold, which keep the card's
-/// edge visible on the light page. The glass layer's rim stays white longer
-/// (a pane's edge catching the light) and is a touch heavier.
-class _GlassRimPainter extends CustomPainter {
-  final double radius;
-  final Color? rim;
-  final bool glass;
-  const _GlassRimPainter(this.radius, this.rim, [this.glass = false]);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(0.7);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = glass ? 1.6 : 1.4
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            glass ? AppColors.surface.withValues(alpha: 0.95) : (rim ?? AppColors.slate200).withValues(alpha: 0.70),
-            (rim ?? AppColors.brand200).withValues(alpha: 0.75),
-            (rim ?? AppColors.gold200).withValues(alpha: 0.85),
-          ],
-          stops: [0, glass ? 0.50 : 0.40, 0.78, 1],
-        ).createShader(rect),
-    );
+/// The faint banig weave over a Castilla Deep ground (2026-12 redesign):
+/// two sets of fine diagonal lines, 16 pt apart, in [color].
+void paintWeave(Canvas canvas, Size size, Color color, {double gap = 16}) {
+  final paint = Paint()
+    ..color = color
+    ..strokeWidth = 1.5;
+  final span = size.width + size.height;
+  canvas.save();
+  canvas.clipRect(Offset.zero & size);
+  for (var d = -size.height; d < span; d += gap) {
+    canvas.drawLine(Offset(d, 0), Offset(d + size.height, size.height), paint);
+    canvas.drawLine(Offset(d + size.height, 0), Offset(d, size.height), paint);
   }
+  canvas.restore();
+}
+
+/// The weave as a widget behind a Castilla Deep panel.
+class WeavePainter extends CustomPainter {
+  final Color color;
+  const WeavePainter({required this.color});
 
   @override
-  bool shouldRepaint(_GlassRimPainter old) => old.radius != radius || old.rim != rim || old.glass != glass;
+  void paint(Canvas canvas, Size size) => paintWeave(canvas, size, color);
+
+  @override
+  bool shouldRepaint(WeavePainter old) => old.color != color;
 }
 
 /// Wraps a platform's page transition so every page paints the soft colour
@@ -438,25 +354,15 @@ class NeuWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    final edge = error ? AppColors.rose500 : (focused ? AppColors.gold500 : AppColors.surface);
+    final edge = error ? AppColors.rose500 : (focused ? AppColors.navy700 : AppColors.slate200);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       decoration: BoxDecoration(
         borderRadius: r,
-        // The sunken face: shade at the upper-left, light at the lower-right.
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.slate200.withValues(alpha: 0.85), AppColors.slate50.withValues(alpha: 0.95)],
-        ),
-        // A slate hairline at rest, so a field is identifiable at a glance
-        // on white and on the light page alike.
-        border: Border.all(color: focused || error ? edge : AppColors.slate300, width: focused || error ? 1.6 : 1.2),
-        boxShadow: [
-          // The lit lip below and to the right of the well.
-          BoxShadow(color: AppColors.surface.withValues(alpha: 0.9), blurRadius: 6, offset: const Offset(2, 3)),
-          if (focused) BoxShadow(color: AppColors.gold400.withValues(alpha: 0.30), blurRadius: 12, spreadRadius: 1),
-        ],
+        // Flat white with a clear edge (2026-12 redesign): Castilla Deep
+        // while focused, rose in error.
+        color: AppColors.surface,
+        border: Border.all(color: edge, width: focused || error ? 1.8 : 1.5),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -1126,18 +1032,8 @@ class SoftBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = AppColors.slate100);
-    final top = Rect.fromLTWH(0, 0, size.width, size.height * 0.40);
-    canvas.drawRect(
-      top,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.brand50, AppColors.brand50.withValues(alpha: 0)],
-        ).createShader(top),
-    );
+    // Ivory (2026-12 redesign): the calm, warm ground of every screen.
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.gold50);
   }
 
   @override

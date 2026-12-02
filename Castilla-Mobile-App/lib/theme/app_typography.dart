@@ -136,6 +136,16 @@ class AppTypography {
     color: AppColors.gold300,
   );
 
+  /// A screen's title, in the app bar or its compact header: Lora, the
+  /// town's voice (2026-12 redesign).
+  static const TextStyle screenTitle = TextStyle(
+    fontFamily: display,
+    fontSize: 22,
+    height: 28 / 22,
+    fontWeight: FontWeight.w600,
+    color: AppColors.navy900,
+  );
+
   /// The floor: timestamps, legal footnotes, nav labels. Nothing smaller.
   static const TextStyle fine = TextStyle(
     fontFamily: sans,

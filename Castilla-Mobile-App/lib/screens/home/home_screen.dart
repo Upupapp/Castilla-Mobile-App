@@ -641,96 +641,28 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The hero's ground (2026-12 refresh): the sea the opening animation ends
-/// on. A navy body lit softly from below, two calm wave layers in Castilla Red
-/// along its lower edge, and a hairline of gold on the last one (gold used
-/// sparingly, as the brand asks).
+/// The hero's ground (2026-12 redesign): a straight band of Castilla Deep
+/// with a faint gold banig weave (the town's abaca craft) and a gold line
+/// along its lower edge. Faint enough that the white and gold text over it
+/// keeps full contrast.
 class _HeroWavePainter extends CustomPainter {
   const _HeroWavePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-
-    // The lower edge: a long, low swell.
-    final body = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h - 40)
-      ..cubicTo(w * 0.83, h - 22, w * 0.69, h - 54, w * 0.5, h - 38)
-      ..cubicTo(w * 0.31, h - 22, w * 0.17, h - 14, 0, h - 34)
-      ..close();
-
-    canvas.drawPath(
-      body.shift(const Offset(0, 8)),
-      Paint()
-        ..color = AppColors.navy900.withValues(alpha: 0.22)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-    );
-    canvas.drawPath(
-      body,
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
       Paint()
         ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.navy950, AppColors.navy900, AppColors.navy800],
-          stops: [0, 0.7, 1],
-        ).createShader(Offset.zero & size),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.navy800, AppColors.navy900, AppColors.navy950],
+          stops: [0, 0.55, 1],
+        ).createShader(rect),
     );
-
-    canvas.save();
-    canvas.clipPath(body);
-    // Light from below, as off the water's surface.
-    final glow = Rect.fromCircle(center: Offset(w / 2, h), radius: w * 0.75);
-    canvas.drawCircle(
-      glow.center,
-      glow.width / 2,
-      Paint()..shader = RadialGradient(colors: [AppColors.brand400.withValues(alpha: 0.35), AppColors.brand400.withValues(alpha: 0)]).createShader(glow),
-    );
-    // The upper wave layer, translucent Castilla Red brightening to the right.
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h - 76)
-        ..cubicTo(w * 0.17, h - 94, w * 0.31, h - 64, w * 0.5, h - 80)
-        ..cubicTo(w * 0.69, h - 96, w * 0.83, h - 104, w, h - 86)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close(),
-      Paint()
-        ..shader = LinearGradient(
-          colors: [
-            AppColors.brand400.withValues(alpha: 0.15),
-            AppColors.brand300.withValues(alpha: 0.35),
-            AppColors.brand50.withValues(alpha: 0.25),
-          ],
-          stops: const [0, 0.6, 1],
-        ).createShader(Offset.zero & size),
-    );
-    // A thin crest of light between the two layers.
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h - 54)
-        ..cubicTo(w * 0.19, h - 68, w * 0.33, h - 44, w * 0.53, h - 58)
-        ..cubicTo(w * 0.72, h - 72, w * 0.86, h - 66, w, h - 62),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = AppColors.brand50.withValues(alpha: 0.35),
-    );
-    canvas.restore();
-
-    // The gold hairline riding the lower edge.
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h - 34)
-        ..cubicTo(w * 0.17, h - 14, w * 0.31, h - 22, w * 0.5, h - 38)
-        ..cubicTo(w * 0.69, h - 54, w * 0.83, h - 22, w, h - 40),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..strokeCap = StrokeCap.round
-        ..color = AppColors.gold400.withValues(alpha: 0.9),
-    );
+    paintWeave(canvas, size, AppColors.gold300.withValues(alpha: 0.07));
+    canvas.drawRect(Rect.fromLTWH(0, size.height - 3, size.width, 3), Paint()..color = AppColors.gold500);
   }
 
   @override
@@ -842,11 +774,13 @@ class _QuickActions extends StatelessWidget {
       _QuickAction(
         label: 'New Dokyu Request',
         glyph: ClayGlyph.document,
+        tone: _Tone.deep,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.dokyu),
       ),
       _QuickAction(
         label: 'New Tulong Request',
         glyph: ClayGlyph.heart,
+        tone: _Tone.gold,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.tulong),
       ),
       if (signedIn) ...[
@@ -874,14 +808,35 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
+/// A quick action's tile (2026-12 redesign): the two requests filled, in
+/// Castilla Deep and Seal Gold, the rest white.
+enum _Tone { deep, gold, plain }
+
 class _QuickAction extends StatelessWidget {
   final String label;
   final ClayGlyph glyph;
+  final _Tone tone;
   final VoidCallback onTap;
-  const _QuickAction({required this.label, required this.glyph, required this.onTap});
+  const _QuickAction({required this.label, required this.glyph, required this.onTap, this.tone = _Tone.plain});
+
+  /// The line icon for each action.
+  static IconData _icon(ClayGlyph glyph) => switch (glyph) {
+    ClayGlyph.document => Icons.note_add_outlined,
+    ClayGlyph.heart => Icons.favorite_border_rounded,
+    ClayGlyph.folder => Icons.folder_outlined,
+    ClayGlyph.pin => Icons.location_on_outlined,
+    ClayGlyph.building => Icons.account_balance_outlined,
+    ClayGlyph.shield => Icons.shield_outlined,
+    _ => Icons.apps_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final (fill, ink) = switch (tone) {
+      _Tone.deep => (AppColors.navy900, AppColors.gold300),
+      _Tone.gold => (AppColors.gold500, AppColors.navy950),
+      _Tone.plain => (AppColors.surface, AppColors.navy900),
+    };
     return Semantics(
       button: true,
       label: label,
@@ -893,14 +848,23 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Column(
             children: [
-              ClayTile(size: 64, warm: true, child: ClayIcon(glyph, size: 42)),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(18),
+                  border: tone == _Tone.plain ? Border.all(color: AppColors.navy900.withValues(alpha: 0.12)) : null,
+                ),
+                child: Icon(_icon(glyph), color: ink, size: 26),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w600, color: AppColors.navy800, height: 1.25),
+                style: const TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.25),
               ),
             ],
           ),

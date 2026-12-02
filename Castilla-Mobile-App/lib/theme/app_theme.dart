@@ -64,7 +64,8 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         surfaceTintColor: AppColors.clear,
-        titleTextStyle: AppTypography.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy900),
+        // Screen titles in Lora (2026-12 redesign), the town's voice.
+        titleTextStyle: AppTypography.screenTitle,
       ),
       // Sheets and dialogs: near-opaque frosted white, generous radius, a
       // handle on sheets. Readability first: barely translucent.
@@ -106,11 +107,11 @@ class AppTheme {
         secondaryLabelStyle: const TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w700, color: AppColors.navy950),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surface.withValues(alpha: 0.85),
+        color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: const BorderSide(color: AppColors.surface),
+          side: BorderSide(color: AppColors.navy900.withValues(alpha: 0.08)),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -120,15 +121,15 @@ class AppTheme {
       // clearly separated, easy-to-target fields.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.slate100.withValues(alpha: 0.85),
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
         prefixIconColor: AppColors.navy600,
         suffixIconColor: AppColors.navy600,
         // A slate hairline at rest (it was white, and on the light page a
         // field could go unnoticed): identifiable at a glance.
-        border: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.2)),
-        enabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.2)),
-        focusedBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.gold500, width: 1.8)),
+        border: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.5)),
+        enabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.5)),
+        focusedBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.navy700, width: 1.8)),
         errorBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.rose500, width: 1.4)),
         focusedErrorBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.rose600, width: 1.8)),
         disabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate200)),
@@ -139,27 +140,27 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.gold400,
-          foregroundColor: AppColors.navy950,
+          backgroundColor: AppColors.navy900,
+          foregroundColor: AppColors.surface,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: AppTypography.button,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy800,
-          backgroundColor: AppColors.surface.withValues(alpha: 0.6),
-          side: BorderSide(color: AppColors.navy700.withValues(alpha: 0.45), width: 1.3),
+          foregroundColor: AppColors.navy900,
+          backgroundColor: AppColors.surface,
+          side: const BorderSide(color: AppColors.navy900, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: AppTypography.button,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.brand700,
+          foregroundColor: AppColors.navy900,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.md),
           shape: const StadiumBorder(),
           textStyle: AppTypography.button,
@@ -167,12 +168,16 @@ class AppTheme {
       ),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: AppColors.navy800)),
       // Pills, like every other action.
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: StadiumBorder()),
-      // Gold means "on" / "selected" everywhere.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.navy950,
+      ),
+      // Castilla Deep means "on" (2026-12 redesign).
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy900 : AppColors.surface),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold400 : AppColors.slate200),
-        trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold500 : AppColors.slate300),
+        thumbColor: const WidgetStatePropertyAll(AppColors.surface),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy900 : AppColors.slate200),
+        trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy900 : AppColors.slate300),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy700 : AppColors.clear),
@@ -191,8 +196,8 @@ class AppTheme {
       sliderTheme: const SliderThemeData(activeTrackColor: AppColors.gold500, thumbColor: AppColors.navy800),
       tabBarTheme: const TabBarThemeData(
         labelColor: AppColors.navy900,
-        unselectedLabelColor: AppColors.slate500,
-        indicatorColor: AppColors.gold500,
+        unselectedLabelColor: AppColors.slate600,
+        indicatorColor: AppColors.navy900,
       ),
       listTileTheme: const ListTileThemeData(iconColor: AppColors.navy700, textColor: AppColors.navy900),
       datePickerTheme: DatePickerThemeData(

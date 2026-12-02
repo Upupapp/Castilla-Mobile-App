@@ -8,7 +8,7 @@ import '../../services/api_client.dart';
 import '../../services/citizen_session_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
-import '../../widgets/gold_action_button.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/opening_waves.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
@@ -164,9 +164,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(tr('Welcome back'), style: AppTypography.signInTitle.copyWith(color: AppColors.surface)),
+                                Text(tr('Welcome back'), style: AppTypography.signInTitle.copyWith(color: AppColors.navy900, fontFamily: AppTypography.display)),
                                 const SizedBox(height: 4),
-                                Text('Sign in to manage your requests.', style: muted),
+                                Text('Sign in to manage your requests.', style: muted.copyWith(color: AppColors.slate700)),
                                 const SizedBox(height: 14),
                                 _Field(
                                   label: 'Resident ID, email, or mobile',
@@ -192,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     icon: Icon(
                                       _showPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                                       size: 20,
-                                      color: AppColors.slate300,
+                                      color: AppColors.slate600,
                                     ),
                                   ),
                                 ),
@@ -201,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   child: TextButton(
                                     onPressed: _loading ? null : _forgotPassword,
                                     style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.gold400,
+                                      foregroundColor: AppColors.navy900,
                                       minimumSize: const Size(44, 44),
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
                                     ),
@@ -214,32 +214,33 @@ class _LoginScreenState extends State<LoginScreen> {
                                 if (_error != null) ...[
                                   Text(
                                     _error!,
-                                    style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w500, color: AppColors.rose500),
+                                    style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w500, color: AppColors.rose700),
                                   ),
                                   const SizedBox(height: 10),
                                 ],
                                 const SizedBox(height: 2),
-                                GoldActionButton(
+                                AppButton(
                                   label: tr('Sign In'),
-                                  textStyle: AppTypography.signInAction.copyWith(color: AppColors.navy900),
-                                  height: 50,
-                                  arrow: true,
+                                  size: AppButtonSize.lg,
+                                  fullWidth: true,
+                                  icon: Icons.arrow_forward_rounded,
+                                  iconTrailing: true,
                                   loading: _loading,
                                   onPressed: _loading ? null : _submit,
                                 ),
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    Expanded(child: Container(height: 1, color: AppColors.surface.withValues(alpha: 0.14))),
+                                    Expanded(child: Container(height: 1, color: AppColors.slate300)),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 12),
                                       child: Text(
                                         'or',
                                         style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w500)
-                                            .copyWith(color: AppColors.slate300),
+                                            .copyWith(color: AppColors.slate600),
                                       ),
                                     ),
-                                    Expanded(child: Container(height: 1, color: AppColors.surface.withValues(alpha: 0.14))),
+                                    Expanded(child: Container(height: 1, color: AppColors.slate300)),
                                   ],
                                 ),
                                 const SizedBox(height: 12),
@@ -256,15 +257,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             alignment: WrapAlignment.center,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text("Don't have an account?", style: muted),
+                              Text("Don't have an account?", style: muted.copyWith(color: AppColors.surface)),
                               TextButton(
                                 onPressed: _register,
                                 style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.gold400,
+                                  foregroundColor: AppColors.gold300,
                                   minimumSize: const Size(44, 44),
                                   padding: const EdgeInsets.symmetric(horizontal: 6),
                                 ),
-                                child: Text('Register', style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w700, color: AppColors.gold400)),
+                                child: Text('Register', style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w700, color: AppColors.gold300)),
                               ),
                             ],
                           ),
@@ -429,17 +430,19 @@ class _FormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(26);
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(20),
+          // Frosted white glass (2026-12 redesign): nearly opaque, so every
+          // label and field on it reads at full contrast.
           decoration: BoxDecoration(
-            color: AppColors.navy800.withValues(alpha: 0.55),
+            color: AppColors.surface.withValues(alpha: 0.95),
             borderRadius: radius,
-            border: Border.all(color: AppColors.surface.withValues(alpha: 0.12)),
+            border: Border.all(color: AppColors.surface.withValues(alpha: 0.7)),
           ),
           child: child,
         ),
@@ -496,20 +499,20 @@ class _FieldState extends State<_Field> {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(12);
     OutlineInputBorder edge(Color c, double w) => OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: c, width: w));
-    final text = AppTypography.signInBody.copyWith(color: AppColors.surface, letterSpacing: widget.obscure ? 1.2 : 0);
+    final text = AppTypography.signInBody.copyWith(color: AppColors.textPrimary, letterSpacing: widget.obscure ? 1.2 : 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           widget.label,
-          style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w600).copyWith(color: AppColors.slate200),
+          style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w600).copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: 6),
         AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           decoration: BoxDecoration(
             borderRadius: radius,
-            boxShadow: _focus.hasFocus ? [BoxShadow(color: AppColors.gold400.withValues(alpha: 0.18), spreadRadius: 3)] : const [],
+            boxShadow: _focus.hasFocus ? [BoxShadow(color: AppColors.navy700.withValues(alpha: 0.12), spreadRadius: 3)] : const [],
           ),
           child: TextField(
             controller: widget.controller,
@@ -522,21 +525,21 @@ class _FieldState extends State<_Field> {
             textInputAction: widget.textInputAction,
             onSubmitted: widget.onSubmitted,
             style: text,
-            cursorColor: AppColors.gold400,
+            cursorColor: AppColors.navy900,
             decoration: InputDecoration(
               hintText: widget.hint,
-              hintStyle: AppTypography.signInBody.copyWith(color: AppColors.slate400),
+              hintStyle: AppTypography.signInBody.copyWith(color: AppColors.slate500),
               filled: true,
-              fillColor: AppColors.navy900.withValues(alpha: 0.6),
+              fillColor: AppColors.surface,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              prefixIcon: Icon(widget.icon, size: 20, color: AppColors.gold400),
+              prefixIcon: Icon(widget.icon, size: 20, color: AppColors.navy700),
               prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 46),
               suffixIcon: widget.suffix,
               suffixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 46),
-              border: edge(AppColors.surface.withValues(alpha: 0.16), 1),
-              enabledBorder: edge(AppColors.surface.withValues(alpha: 0.16), 1),
-              focusedBorder: edge(AppColors.gold400, 1.5),
+              border: edge(AppColors.slate300, 1.5),
+              enabledBorder: edge(AppColors.slate300, 1.5),
+              focusedBorder: edge(AppColors.navy700, 1.8),
             ),
           ),
         ),
@@ -559,14 +562,14 @@ class _DemoButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.surface,
-        backgroundColor: AppColors.gold400.withValues(alpha: 0.12),
+        foregroundColor: AppColors.navy900,
+        backgroundColor: AppColors.gold50,
         disabledBackgroundColor: AppColors.clear,
         overlayColor: AppColors.gold300,
         elevation: 0,
         shadowColor: AppColors.clear,
-        shape: const StadiumBorder(),
-        side: BorderSide(color: AppColors.gold400.withValues(alpha: 0.85), width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        side: const BorderSide(color: AppColors.gold500, width: 1.5),
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
       ),
@@ -575,8 +578,8 @@ class _DemoButton extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(color: AppColors.gold400.withValues(alpha: 0.2), shape: BoxShape.circle),
-            child: const Icon(Icons.verified_user_rounded, size: 18, color: AppColors.gold300),
+            decoration: const BoxDecoration(color: AppColors.gold500, shape: BoxShape.circle),
+            child: const Icon(Icons.verified_user_rounded, size: 18, color: AppColors.navy950),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -586,17 +589,17 @@ class _DemoButton extends StatelessWidget {
               children: [
                 Text(
                   'Try the demo account',
-                  style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
+                  style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy900),
                 ),
                 Text(
                   'See the app as a verified Castilla resident.',
                   style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w500)
-                      .copyWith(color: AppColors.slate300),
+                      .copyWith(color: AppColors.slate700),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_rounded, size: 18, color: AppColors.gold300),
+          const Icon(Icons.arrow_forward_rounded, size: 18, color: AppColors.navy900),
         ],
       ),
     );
@@ -612,22 +615,21 @@ class _GuestButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 46,
+      height: 48,
       child: OutlinedButton.icon(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.surface,
-          // Clear, not the app theme's raised fill: an outline on the card.
-          backgroundColor: AppColors.clear,
+          foregroundColor: AppColors.navy900,
+          backgroundColor: AppColors.surface,
           disabledBackgroundColor: AppColors.clear,
           elevation: 0,
           shadowColor: AppColors.clear,
-          shape: const StadiumBorder(),
-          side: BorderSide(color: AppColors.surface.withValues(alpha: 0.28), width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          side: const BorderSide(color: AppColors.navy900, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
-        icon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.gold400),
-        label: Text('Continue as Guest', style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface)),
+        icon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.navy900),
+        label: Text('Continue as Guest', style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy900)),
       ),
     );
   }

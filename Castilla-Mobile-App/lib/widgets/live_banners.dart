@@ -119,7 +119,7 @@ class _LiveBannersStripState extends State<LiveBannersStrip> {
         SizedBox(
           // Grows with the text size, so a two-line title, subtitle and
           // button still fit at a large accessibility setting.
-          height: MediaQuery.textScalerOf(context).scale(172),
+          height: MediaQuery.textScalerOf(context).scale(banners.any((b) => b.imageUrl != null) ? 262 : 172),
           child: PageView.builder(
             controller: _controller,
             itemCount: banners.length,
@@ -162,87 +162,144 @@ class _BannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = banner.action;
     final image = banner.imageUrl;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (image != null)
-            appImage(
-              image,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              semanticLabel: banner.imageLabel,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    // With a photo (2026-12 redesign): the photo on top and the words below
+    // it on white, so the text never sits on the picture. Without one, the
+    // banner's own colours fill it as before.
+    if (image != null) {
+      return Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          border: Border.all(color: AppColors.navy900.withValues(alpha: 0.08)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 112,
+              child: appImage(
+                image,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                semanticLabel: banner.imageLabel,
+                errorBuilder: (_, _, _) => ColoredBox(color: banner.colors.first),
+              ),
             ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              // With a photo the colour stays strong behind the title, on the
-              // left, and fades out to the right so the photo shows, as on the
-              // website (owner, 2026-11-17: "insert a real picture ... not
-              // plain"). Without one it fills the banner as before.
-              gradient: image != null
-                  ? LinearGradient(
-                      colors: [
-                        banner.colors.first.withValues(alpha: 0.88),
-                        banner.colors.first.withValues(alpha: 0.6),
-                        banner.colors.last.withValues(alpha: 0.08),
-                      ],
-                      stops: const [0, 0.38, 1],
-                    )
-                  : LinearGradient(colors: banner.colors),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  banner.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppTextSize.card, fontWeight: FontWeight.w700, color: AppColors.surface, height: 1.25),
-                ),
-                if (banner.subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    banner.subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: AppTextSize.helper, color: AppColors.surface.withValues(alpha: 0.88), height: 1.35),
-                  ),
-                ],
-                if (banner.ctaLabel != null && action != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Material(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      onTap: () => action(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              banner.ctaLabel!,
-                              style: const TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w600, color: AppColors.navy900),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            banner.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.display,
+                              fontSize: AppTextSize.card,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.navy900,
+                              height: 1.25,
                             ),
-                            const SizedBox(width: 6),
-                            const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.navy900),
+                          ),
+                          if (banner.subtitle != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              banner.subtitle!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: AppTextSize.helper, color: AppColors.textBody, height: 1.35),
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    if (banner.ctaLabel != null && action != null) ...[
+                      const SizedBox(width: AppSpacing.md),
+                      _Cta(label: banner.ctaLabel!, onTap: () => action(context), filled: true),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: LinearGradient(colors: banner.colors)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                banner.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: AppTextSize.card, fontWeight: FontWeight.w700, color: AppColors.surface, height: 1.25),
+              ),
+              if (banner.subtitle != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  banner.subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: AppTextSize.helper, color: AppColors.surface.withValues(alpha: 0.92), height: 1.35),
+                ),
+              ],
+              if (banner.ctaLabel != null && action != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                _Cta(label: banner.ctaLabel!, onTap: () => action(context), filled: false),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A banner's button: Castilla Deep on the white card, white on a coloured one.
+class _Cta extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+  const _Cta({required this.label, required this.onTap, required this.filled});
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = filled ? AppColors.surface : AppColors.navy900;
+    return Material(
+      color: filled ? AppColors.navy900 : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label, style: TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w700, color: ink)),
+                const SizedBox(width: 6),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

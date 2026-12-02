@@ -11,18 +11,18 @@ enum AppButtonSize { sm, md, lg }
 /// ElevatedButton so styling stays centralized (Section 2 of the alignment
 /// doc).
 ///
-/// The 2026-10 design: pill-shaped, gently raised (one tight neutral shadow,
-/// and a clay highlight on the filled ones), pressing in when touched. No
-/// glow: the coloured halo under a button, and the white one above it that
-/// read as a glow on navy cards, were removed at the owner's request
-/// (2026-10-09).
+/// The 2026-12 redesign ("Takipsilim UI"): solid, rounded 14, a soft shadow
+/// under the filled ones, pressing in when touched.
 ///
-/// - [AppButtonVariant.primary] / [AppButtonVariant.gold]: gold with navy
-///   text, the main action. A module accent (Tulong's green) overrides it.
-/// - [AppButtonVariant.navy]: navy with white text, the strong secondary.
-/// - [AppButtonVariant.secondary]: the outline button — light, navy edge,
-///   navy text (Back, Cancel, Upload).
-/// - [AppButtonVariant.danger]: red with white text, for destructive acts.
+/// - [AppButtonVariant.primary] / [AppButtonVariant.navy]: Castilla Deep
+///   with white text, the main action. A module accent (Tulong's) overrides
+///   the primary fill.
+/// - [AppButtonVariant.gold]: Seal Gold with deep text, the highlighted
+///   action (New Request).
+/// - [AppButtonVariant.secondary]: the outline button — white, Castilla Deep
+///   edge and text (Back, Cancel, Upload).
+/// - [AppButtonVariant.danger]: Castilla Red with white text, for
+///   destructive acts.
 /// - [AppButtonVariant.ghost]: text only.
 class AppButton extends StatefulWidget {
   final String label;
@@ -83,26 +83,21 @@ class _AppButtonState extends State<AppButton> {
     final accent = widget.accent;
     return switch (widget.variant) {
       AppButtonVariant.primary => _VariantStyle(
-        fill: accent != null
-            ? [Color.lerp(accent, AppColors.surface, 0.12)!, accent]
-            : const [AppColors.gold300, AppColors.gold400, AppColors.gold500],
-        foreground: accent != null ? AppColors.surface : AppColors.navy950,
-        clay: true,
+        fill: accent != null ? [accent, accent] : const [AppColors.navy900, AppColors.navy900],
+        foreground: AppColors.surface,
       ),
       AppButtonVariant.gold => const _VariantStyle(
-        fill: [AppColors.gold300, AppColors.gold400, AppColors.gold500],
+        fill: [AppColors.gold500, AppColors.gold500],
         foreground: AppColors.navy950,
-        clay: true,
       ),
       AppButtonVariant.navy => const _VariantStyle(
-        fill: [AppColors.navy600, AppColors.navy800],
+        fill: [AppColors.navy900, AppColors.navy900],
         foreground: AppColors.surface,
-        clay: true,
       ),
-      AppButtonVariant.secondary => _VariantStyle(
-        fill: [AppColors.surface.withValues(alpha: 0.95), AppColors.slate100.withValues(alpha: 0.95)],
-        foreground: AppColors.navy800,
-        border: AppColors.navy700.withValues(alpha: 0.45),
+      AppButtonVariant.secondary => const _VariantStyle(
+        fill: [AppColors.surface, AppColors.surface],
+        foreground: AppColors.navy900,
+        border: AppColors.navy900,
       ),
       AppButtonVariant.ghost => const _VariantStyle(
         fill: [AppColors.clear, AppColors.clear],
@@ -110,9 +105,8 @@ class _AppButtonState extends State<AppButton> {
         raised: false,
       ),
       AppButtonVariant.danger => const _VariantStyle(
-        fill: [AppColors.rose500, AppColors.rose600],
+        fill: [AppColors.brand500, AppColors.brand500],
         foreground: AppColors.surface,
-        clay: true,
       ),
     };
   }
@@ -122,7 +116,7 @@ class _AppButtonState extends State<AppButton> {
     final c = _colors;
     final enabled = !widget.loading && widget.onPressed != null;
     final down = _pressed && enabled;
-    final radius = BorderRadius.circular(AppRadius.full);
+    final radius = BorderRadius.circular(14);
 
     final label = Row(
       mainAxisSize: widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -152,12 +146,12 @@ class _AppButtonState extends State<AppButton> {
     // Raised at rest, pressed in while touched: the shadow tightens and the
     // whole button settles a little. Tight and neutral, never a glow.
     final shadows = <BoxShadow>[
-      if (enabled && c.raised)
+      if (enabled && c.raised && c.border == null)
         BoxShadow(
-          color: AppColors.navy900.withValues(alpha: down ? 0.10 : 0.18),
-          blurRadius: down ? 3 : 6,
+          color: AppColors.navy950.withValues(alpha: down ? 0.08 : 0.14),
+          blurRadius: down ? 2 : 8,
           offset: Offset(0, down ? 1 : 3),
-          spreadRadius: -1,
+          spreadRadius: -2,
         ),
     ];
 
@@ -187,20 +181,9 @@ class _AppButtonState extends State<AppButton> {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c.fill),
-                border: c.border != null ? Border.all(color: c.border!, width: 1.3) : null,
+                border: c.border != null ? Border.all(color: c.border!, width: 1.5) : null,
                 boxShadow: shadows,
               ),
-              // The clay sheen across the upper half of a filled button.
-              foregroundDecoration: c.clay
-                  ? BoxDecoration(
-                      borderRadius: radius,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.center,
-                        colors: [AppColors.surface.withValues(alpha: down ? 0.10 : 0.30), AppColors.surface.withValues(alpha: 0)],
-                      ),
-                    )
-                  : null,
               child: Material(
                 color: AppColors.clear,
                 borderRadius: radius,
@@ -232,9 +215,6 @@ class _VariantStyle {
   final Color foreground;
   final Color? border;
 
-  /// A filled button with a clay sheen.
-  final bool clay;
-
   /// Sits on the page with a small shadow (all but the text-only ghost).
   final bool raised;
 
@@ -242,7 +222,6 @@ class _VariantStyle {
     required this.fill,
     required this.foreground,
     this.border,
-    this.clay = false,
     this.raised = true,
   });
 }

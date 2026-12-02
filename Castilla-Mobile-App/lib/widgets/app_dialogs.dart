@@ -356,8 +356,8 @@ class _ConfirmActions extends StatelessWidget {
   /// AppButton's md size: 20pt horizontal padding each side.
   static const double _buttonPadding = 40;
 
-  /// The secondary (cancel) button's 1.3pt outline, each side.
-  static const double _outline = 2 * 1.3;
+  /// The secondary (cancel) button's 1.5pt outline, each side.
+  static const double _outline = 2 * 1.5;
 
   /// Measured as AppButton draws the label: bold (w700), which is wider than
   /// AppTypography.button's w500, so a label that only just fitted at w500

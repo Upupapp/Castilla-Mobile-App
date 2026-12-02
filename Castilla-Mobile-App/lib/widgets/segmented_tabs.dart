@@ -3,7 +3,6 @@ import '../theme/app_elevation.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
-import 'castilla_art.dart';
 
 /// A reusable pill/segmented tab control — same visual language reused for
 /// the request Active/Done tabs and the Balita/Events tabs. Segments are
@@ -21,16 +20,16 @@ class SegmentedTabs extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
-    this.accent = AppColors.navy800,
+    this.accent = AppColors.navy900,
   });
 
   @override
   Widget build(BuildContext context) {
     // A neumorphic well (2026-10 design) holding a raised white pill for the
     // selected segment.
-    return NeuWell(
-      radius: AppRadius.full,
+    return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
+      decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.lg)),
       child: Row(
         children: [
           for (int i = 0; i < labels.length; i++) ...[
@@ -63,7 +62,7 @@ class _Segment extends StatelessWidget {
     return Material(
       color: AppColors.clear,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
@@ -75,13 +74,8 @@ class _Segment extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? AppColors.surface : AppColors.clear,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            boxShadow: selected
-                ? [
-                    BoxShadow(color: AppElevation.tabPillShadow, blurRadius: 10, offset: const Offset(0, 3)),
-                    BoxShadow(color: AppColors.navy800.withValues(alpha: 0.10), blurRadius: 8, offset: const Offset(0, 4)),
-                  ]
-                : null,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: selected ? [BoxShadow(color: AppElevation.tabPillShadow, blurRadius: 3, offset: const Offset(0, 1))] : null,
           ),
           child: Text(
             label,

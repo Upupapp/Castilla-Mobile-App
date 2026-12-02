@@ -5,6 +5,7 @@ import '../services/id_portrait.dart';
 import '../services/wallet_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import 'castilla_art.dart';
 import '../theme/app_typography.dart';
 
 import '../l10n/tr.dart';
@@ -59,8 +60,8 @@ const extraLabels = <String, String>{
 
 const _designs = <String, WalletIdDesign>{
   'philippine_national_id': WalletIdDesign(
-    top: AppColors.navy700,
-    bottom: AppColors.brand600,
+    top: AppColors.blue700,
+    bottom: AppColors.indigo700,
     icon: Icons.fingerprint_rounded,
     numberLabel: 'PCN',
     front: ['birthdate', 'sex'],
@@ -92,7 +93,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'sss': WalletIdDesign(
     top: AppColors.blue700,
-    bottom: AppColors.brand500,
+    bottom: AppColors.brand700,
     icon: Icons.shield_outlined,
     numberLabel: 'SS no.',
     front: ['birthdate'],
@@ -100,7 +101,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'gsis': WalletIdDesign(
     top: AppColors.emerald700,
-    bottom: AppColors.teal500,
+    bottom: AppColors.teal700,
     icon: Icons.account_balance_rounded,
     numberLabel: 'BP no.',
     front: ['birthdate'],
@@ -108,7 +109,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'philhealth': WalletIdDesign(
     top: AppColors.green700,
-    bottom: AppColors.emerald500,
+    bottom: AppColors.emerald700,
     icon: Icons.health_and_safety_outlined,
     numberLabel: 'PIN',
     front: ['birthdate', 'sex'],
@@ -116,7 +117,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'owwa': WalletIdDesign(
     top: AppColors.sky700,
-    bottom: AppColors.blue500,
+    bottom: AppColors.blue700,
     icon: Icons.public_rounded,
     numberLabel: 'OWWA no.',
     front: ['birthdate'],
@@ -124,7 +125,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'prc': WalletIdDesign(
     top: AppColors.indigo700,
-    bottom: AppColors.purple500,
+    bottom: AppColors.purple700,
     icon: Icons.workspace_premium_outlined,
     numberLabel: 'Reg. no.',
     front: ['profession', 'expires_on'],
@@ -132,7 +133,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'postal': WalletIdDesign(
     top: AppColors.orange700,
-    bottom: AppColors.amber500,
+    bottom: AppColors.amber700,
     icon: Icons.local_post_office_outlined,
     numberLabel: 'PRN',
     front: ['birthdate', 'expires_on'],
@@ -140,7 +141,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'voters': WalletIdDesign(
     top: AppColors.purple700,
-    bottom: AppColors.indigo500,
+    bottom: AppColors.indigo700,
     icon: Icons.how_to_vote_outlined,
     numberLabel: 'VIN',
     front: ['birthdate'],
@@ -148,7 +149,7 @@ const _designs = <String, WalletIdDesign>{
   ),
   'tin': WalletIdDesign(
     top: AppColors.slate700,
-    bottom: AppColors.slate500,
+    bottom: AppColors.slate700,
     icon: Icons.receipt_long_outlined,
     numberLabel: 'TIN',
     front: ['birthdate'],
@@ -222,12 +223,19 @@ class WalletIdCard extends StatelessWidget {
           child: Stack(
             children: [
               Positioned.fill(
+                // The whole card in the ID's own colours (2026-12 redesign),
+                // with the faint weave; its text is white.
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [design.top, design.bottom]),
                     borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(color: AppColors.navy900.withValues(alpha: 0.12)),
                   ),
+                ),
+              ),
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: CustomPaint(painter: WeavePainter(color: AppColors.surface.withValues(alpha: 0.06))),
                 ),
               ),
               Positioned.fill(
@@ -269,14 +277,13 @@ class _Band extends StatelessWidget {
     return Container(
       height: slim ? 36 : 50,
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, 96, 0),
-      decoration: BoxDecoration(gradient: LinearGradient(colors: [design.top, design.bottom])),
       child: Row(
         children: [
           Container(
             width: slim ? 22 : 30,
             height: slim ? 22 : 30,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
-            child: Icon(design.icon, size: slim ? 13 : 17, color: Colors.white),
+            decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.18), shape: BoxShape.circle),
+            child: Icon(design.icon, size: slim ? 13 : 17, color: AppColors.surface),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -288,14 +295,14 @@ class _Band extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelText.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                  style: AppTypography.labelText.copyWith(color: AppColors.surface, fontWeight: FontWeight.w800),
                 ),
                 if (!slim && issuer != null)
                   Text(
                     issuer!.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.fine.copyWith(color: Colors.white.withValues(alpha: 0.8), letterSpacing: 0.4),
+                    style: AppTypography.fine.copyWith(color: AppColors.surface.withValues(alpha: 0.8), letterSpacing: 0.4),
                   ),
               ],
             ),
@@ -343,7 +350,7 @@ class _FrontBody extends StatelessWidget {
                     style: AppTypography.bodyText.copyWith(
                       fontWeight: FontWeight.w700,
                       height: 1.15,
-                      color: d.holderName == null ? AppColors.textMuted : AppColors.textPrimary,
+                      color: d.holderName == null ? AppColors.surface.withValues(alpha: 0.8) : AppColors.surface,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -356,7 +363,7 @@ class _FrontBody extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                       fontFeatures: const [FontFeature.tabularFigures()],
-                      color: document.shownNumber == null ? AppColors.textMuted : design.top,
+                      color: document.shownNumber == null ? AppColors.surface.withValues(alpha: 0.8) : AppColors.gold200,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -406,7 +413,7 @@ class _BackBody extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Nothing entered for the back.',
-                      style: AppTypography.fine.copyWith(color: AppColors.textMuted),
+                      style: AppTypography.fine.copyWith(color: AppColors.surface.withValues(alpha: 0.85)),
                     ),
                   )
                 : SingleChildScrollView(
@@ -450,11 +457,11 @@ class _PhotoSlot extends StatelessWidget {
       height: 92,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.slate100,
+        color: AppColors.surface.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: tint.withValues(alpha: 0.35)),
+        border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)),
       ),
-      child: photo ?? Icon(Icons.person_outline_rounded, size: 36, color: tint.withValues(alpha: 0.5)),
+      child: photo ?? Icon(Icons.person_outline_rounded, size: 36, color: AppColors.surface.withValues(alpha: 0.8)),
     );
   }
 }
@@ -500,11 +507,11 @@ class _Footer extends StatelessWidget {
     return Container(
       height: 22,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      color: design.top.withValues(alpha: 0.08),
+      color: AppColors.navy950.withValues(alpha: 0.22),
       alignment: Alignment.centerLeft,
       child: Text(
         tr('Castilla wallet copy · not an official ID'),
-        style: AppTypography.fine.copyWith(color: AppColors.slate600, letterSpacing: 0.2),
+        style: AppTypography.fine.copyWith(color: AppColors.surface, letterSpacing: 0.2),
       ),
     );
   }
@@ -519,7 +526,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text.toUpperCase(),
-      style: AppTypography.fine.copyWith(color: AppColors.slate600, letterSpacing: 0.6, height: 1.2),
+      style: AppTypography.fine.copyWith(color: AppColors.surface.withValues(alpha: 0.85), letterSpacing: 0.6, height: 1.2),
     );
   }
 }
@@ -536,7 +543,7 @@ class _Value extends StatelessWidget {
       text,
       maxLines: lines,
       overflow: TextOverflow.ellipsis,
-      style: AppTypography.label.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.25),
+      style: AppTypography.label.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface, height: 1.25),
     );
   }
 }
