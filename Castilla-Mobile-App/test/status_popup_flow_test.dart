@@ -172,7 +172,7 @@ void main() {
     await _pump(tester, app, RequestDetailScreen(requestId: ref, popupStatus: 'Approved'));
     await _settlePage(tester);
     expect(find.text("It's official: approved!"), findsOneWidget);
-    expect(find.text('BAYAN NG CASTILLA'), findsOneWidget);
+    expect(find.text('MUNICIPALITY OF CASTILLA'), findsOneWidget);
     expect(find.text('The office approved your request for Barangay Business Clearance.'), findsOneWidget);
     await _tapAndClose(tester, _button);
     expect(find.byType(RequestDetailScreen), findsOneWidget, reason: '"View status" closes onto the page');

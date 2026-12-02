@@ -11,7 +11,7 @@ import 'clay.dart';
 /// (its "Tulong status pop-ups", four steps and two exceptions), ported
 /// keyframe by keyframe and redrawn in Castilla's palette
 /// ([StatusPopupColors]): a navy and Castilla Red stamp inking "APPROVED /
-/// BAYAN NG CASTILLA", Seal Gold folders and tickets, success green
+/// MUNICIPALITY OF CASTILLA", Seal Gold folders and tickets, success green
 /// checks, an danger red fix-it note. Each scene is a pure function of [ms],
 /// the pop-up's clock in milliseconds, so the overlay drives them from one
 /// controller and reduced motion simply paints the last frame. Positions

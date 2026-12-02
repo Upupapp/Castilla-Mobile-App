@@ -309,7 +309,7 @@ void main() {
 
     test('the art is the municipality\'s: stamp and ticket read Castilla; no other place or person', () {
       expect(stampWord, 'APPROVED');
-      expect(stampCity, 'BAYAN NG CASTILLA');
+      expect(stampCity, 'MUNICIPALITY OF CASTILLA');
       expect(ticketHeader, 'CLAIM TICKET · CASTILLA');
       for (final c in _contents().values) {
         final words = [c.title, c.subtitle, c.buttonLabel, ?c.reasonHeading, ...c.reasonLines].join(' ');
@@ -468,7 +468,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: StatusPopupOverlay(content: c[StatusPopupKind.approved]!, frozenAt: 3000)));
       await tester.pump();
       expect(find.text('APPROVED'), findsOneWidget);
-      expect(find.text('BAYAN NG CASTILLA'), findsOneWidget);
+      expect(find.text('MUNICIPALITY OF CASTILLA'), findsOneWidget);
       await tester.pumpWidget(MaterialApp(home: StatusPopupOverlay(content: c[StatusPopupKind.released]!, frozenAt: 3000)));
       await tester.pump();
       expect(find.text('CLAIM TICKET · CASTILLA'), findsOneWidget);

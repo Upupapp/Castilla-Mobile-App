@@ -79,7 +79,7 @@ enum FeatureMotion { bob, swing, wobble, pulse }
 final onboardingScenes = <OnboardingSceneSpec>[
   OnboardingSceneSpec(
     id: 'scene_bayan',
-    headline: 'Castilla,\nright in your hands.',
+    headline: 'Castilla,\ncloser to you.',
     subtext:
         'Municipal services, local news, and your resident account — all in one app.',
     backgroundAsset: 'assets/images/welcome/page_1_bg.jpg',

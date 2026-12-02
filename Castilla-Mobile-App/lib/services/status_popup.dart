@@ -206,7 +206,7 @@ const ticketHeader = 'CLAIM TICKET · CASTILLA';
 
 /// The stamp's imprint and the municipal line under it.
 const stampWord = 'APPROVED';
-const stampCity = 'BAYAN NG CASTILLA';
+const stampCity = 'MUNICIPALITY OF CASTILLA';
 
 /// What one pop-up says, every value from the request itself.
 class StatusPopupContent {

@@ -556,8 +556,10 @@ class StatusPopupType {
   /// 22 / 800, tracked .08em: the APPROVED imprint.
   static final stampInk = _inter(22, 800, spacing: 1.76);
 
-  /// 9 / 800, tracked .2em: "BAYAN NG CASTILLA" under the imprint.
-  static final stampSeal = _inter(9, 800, spacing: 1.8);
+  /// 9 / 800, tracked .1em: "MUNICIPALITY OF CASTILLA" under the imprint
+  /// (tracked tighter than the old, shorter Filipino line, so the stamp does
+  /// not shrink APPROVED to fit it).
+  static final stampSeal = _inter(9, 800, spacing: .9);
 
   /// 17 / 800, tracked .12em: the RELEASED band.
   static final ribbon = _inter(17, 800, spacing: 2.04);

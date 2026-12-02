@@ -200,7 +200,7 @@ class StatusPopupColors {
   static const stamp = AppColors.navy900;
   static const rubber = AppColors.navy950;
 
-  /// The imprint, APPROVED and BAYAN NG CASTILLA: the Approved badge's ink
+  /// The imprint, APPROVED and MUNICIPALITY OF CASTILLA: the Approved badge's ink
   /// (emerald700), 6:1 on the cream paper.
   static const ink = AppColors.emerald700;
   static const inkDot = AppColors.emerald500;
