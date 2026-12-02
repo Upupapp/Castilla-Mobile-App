@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -8,47 +9,67 @@ import '../../theme/app_typography.dart';
 import '../../theme/opening_colors.dart';
 import '../../widgets/seal_badge.dart';
 
-/// Castilla's opening film, "Habi" (woven; 2026-12-02), played by
+/// Castilla's opening film, "Takipsilim" (twilight; owner's choice of the
+/// four directions on the design canvas, 2026-12-02), played by
 /// [SplashScreen] before the welcome pages.
 ///
-/// Castilla's abaca is woven, so the film is a weave. Drawn for a 360 x 760
-/// phone and scaled to cover any screen:
+/// One continuous, realistic shot of Sorsogon Bay at sunset, drawn for a
+/// 360 x 760 phone and scaled to cover any screen:
 ///
-/// * 0 - 1.1 s: strips of natural abaca (gold) and dyed abaca (red) slide in
-///   from the edges and interlace into a banig across the screen.
-/// * 1.0 - 2.5 s: five diamond windows open in the weave, one after another,
-///   each a small scene of what the town is known for: Malawmawan Island, its
-///   springs and rivers, fresh seafood, root crops, and copra and abaca.
-/// * 2.55 - 3.4 s: the windows gather into the centre as the weave parts,
-///   a circle that stretches into a rounded frame, and the seal opens where
-///   they meet.
+/// * 0 - 1.5 s: a drop of spring water breaks the bay as the dusk lifts; the
+///   sun sits low over the water between the mainland (its wooded hill, a
+///   spring and the river it feeds) and Malawmawan Island.
+/// * 0.95 - 2.1 s: fish leap from the bay: Castilla's fresh seafood.
+/// * 1.7 - 4.1 s: a banca sails across close by, carrying the town's harvest:
+///   coconuts for copra, bundles of abaca, a basket of camote.
+/// * 2.5 - 3.65 s: the sun lifts into the place where the seal opens and stays
+///   behind it as its halo; the scene deepens into twilight (3.3 - 4.3 s), so
+///   the name reads on its own.
 /// * 4.0 - 5.0 s: the seal lifts, a gold flare draws the tagline's rules and
-///   the name rises. The weave stays as an even frame round the screen, and
-///   the seal and name sit centred in it.
+///   the name rises.
+/// * 5.3 - 6.3 s: the camera pulls back; the welcome pages follow, the seal
+///   flying into their header.
 ///
-/// Every colour is the app's own ([OpeningColors] maps each onto an
-/// [AppColors] token). The seal is a widget, the welcome pages' [SealBadge],
-/// so it can fly into their header when the film hands over.
-class OpeningFilm extends StatelessWidget {
+/// The sky, land and sea are one fragment shader (shaders/opening_scene.frag);
+/// where shaders cannot load, the sea is a still gradient. The drop, the fish,
+/// the banca and the light are painted here. The seal is a widget, the welcome
+/// pages' [SealBadge], so it can fly into their header when the film hands
+/// over. The artwork's colours are [OpeningColors]: they belong to the film,
+/// not to the interface.
+class OpeningFilm extends StatefulWidget {
   const OpeningFilm({super.key, required this.time});
 
-  /// Seconds into the film. Past [end] the scene holds, gently alive.
+  /// Seconds into the film. Past [end] only the sea keeps moving.
   final double time;
 
   /// The film's length: the name and tagline are fully in.
-  static const end = 5.0;
+  static const end = 6.4;
 
-  /// The name, and the town's motto.
-  static const title = 'BAYAN NG CASTILLA';
-  static const tagline = 'PROGRESIBONG CASTILLA';
+  /// The name over the sea.
+  static const title = 'MUNICIPALITY OF CASTILLA';
+  static const tagline = 'PROGRESSIVE CASTILLA';
 
-  /// The film is painted in code and needs nothing loaded; kept so the
-  /// splash can ask for it ahead of the first frame.
-  static Future<void> preload() async {}
+  /// Starts loading the shaders and artwork, so the first frames have them.
+  static Future<void> preload() => _FilmAssets.load();
+
+  @override
+  State<OpeningFilm> createState() => _OpeningFilmState();
+}
+
+class _OpeningFilmState extends State<OpeningFilm> {
+  @override
+  void initState() {
+    super.initState();
+    if (!_FilmAssets.ready) {
+      unawaited(_FilmAssets.load().then((_) {
+        if (mounted) setState(() {});
+      }));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final t = time;
+    final t = widget.time;
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -62,53 +83,51 @@ class OpeningFilm extends StatelessWidget {
           child: FittedBox(fit: BoxFit.fill, child: SizedBox(width: _w, height: _h, child: child)),
         );
 
-        // The part of the design space this screen shows.
-        final visible = Rect.fromLTWH(-offset.dx / scale, -offset.dy / scale, size.width / scale, size.height / scale);
         final seal = _SealGeom.at(t);
+        final k = _zoom(t);
+        final sealCy = _cy + k * (seal.y - _cy);
+        final sealR = seal.r * k;
+
         final tp = _oC(_seg(t, 4.15, 4.7));
         final gp = _oC(_seg(t, 4.3, 4.85));
 
+        // The camera pulls back after the name is in: the scene shader widens
+        // its view, and everything drawn over it shrinks about the same point.
+        final cam = _camera(t);
+        final pivot = offset + const Offset(180, 380) * scale;
         return Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(color: OpeningColors.navy),
-            design(CustomPaint(painter: _WeavePainter(t, visible))),
-            design(CustomPaint(painter: _WindowsPainter(t))),
-            design(
-              Stack(
+            CustomPaint(painter: _SeaPainter(t, scale, offset)),
+            Transform(
+              transform: Matrix4.identity()
+                ..translateByDouble(pivot.dx, pivot.dy, 0, 1)
+                ..scaleByDouble(1 / cam, 1 / cam, 1, 1)
+                ..translateByDouble(-pivot.dx, -pivot.dy, 0, 1),
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: Clip.none,
                 children: [
-                  for (final win in _windows)
-                    if (_labelIn(t, win) > 0)
-                      Positioned(
-                        left: win.at.dx - 88,
-                        width: 176,
-                        top: win.at.dy + win.d + 8 + 6 * (1 - _labelIn(t, win)),
-                        child: Opacity(
-                          opacity: _labelIn(t, win),
-                          child: Center(child: _Label(win.label)),
-                        ),
-                      ),
-                ],
-              ),
-            ),
+            design(CustomPaint(painter: _ShorePainter(t))),
+            design(CustomPaint(painter: _FilmPainter(t))),
             design(
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Positioned(
-                    left: _cx - seal.r,
-                    top: seal.y - seal.r,
-                    width: seal.r * 2,
-                    height: seal.r * 2,
+                    left: _cx - sealR,
+                    top: sealCy - sealR,
+                    width: sealR * 2,
+                    height: sealR * 2,
                     child: Opacity(
                       opacity: seal.a,
                       alwaysIncludeSemantics: true,
                       child: ClipPath(
-                        clipper: _RevealClipper(seal.rr, t),
+                        clipper: _RippleClipper(seal.rr, t),
                         child: Hero(
                           tag: castillaSealHeroTag,
                           flightShuttleBuilder: sealFlightShuttle,
-                          child: SealBadge(shadow: seal.rr, semanticLabel: 'Official seal of the Municipality of Castilla'),
+                          child: SealBadge(semanticLabel: 'Official seal of the Municipality of Castilla'),
                         ),
                       ),
                     ),
@@ -121,10 +140,9 @@ class OpeningFilm extends StatelessWidget {
               Stack(
                 children: [
                   Positioned(
-                    // Inside the frame, clear of its gold line, on any screen.
-                    left: visible.left + _frame + 16,
-                    width: visible.width - 2 * (_frame + 16),
-                    top: _titleTop + 14 * (1 - tp),
+                    left: 15,
+                    width: _w - 30,
+                    top: 432 + 14 * (1 - tp),
                     child: Opacity(
                       opacity: tp,
                       child: FittedBox(
@@ -133,16 +151,20 @@ class OpeningFilm extends StatelessWidget {
                           OpeningFilm.title,
                           textAlign: TextAlign.center,
                           style: AppTypography.openingTitle.copyWith(
-                            shadows: [Shadow(color: OpeningColors.shade.withValues(alpha: 0.85), blurRadius: 14, offset: const Offset(0, 2))],
+                            color: AppColors.surface,
+                            shadows: [
+                              Shadow(color: OpeningColors.textShadow.withValues(alpha: 0.55), blurRadius: 12, offset: const Offset(0, 2)),
+                              Shadow(color: OpeningColors.textShadow.withValues(alpha: 0.35), blurRadius: 3, offset: const Offset(0, 1)),
+                            ],
                           ),
                         ),
                       ),
                     ),
                   ),
                   Positioned(
-                    left: visible.left + _frame + 16,
-                    width: visible.width - 2 * (_frame + 16),
-                    top: _taglineTop + 12 * (1 - gp),
+                    left: 0,
+                    width: _w,
+                    top: 474 + 12 * (1 - gp),
                     child: Opacity(
                       opacity: gp,
                       child: Row(
@@ -157,7 +179,9 @@ class OpeningFilm extends StatelessWidget {
                               child: Text(
                                 OpeningFilm.tagline,
                                 style: AppTypography.openingTagline.copyWith(
-                                  shadows: [Shadow(color: OpeningColors.shade.withValues(alpha: 0.95), blurRadius: 10, offset: const Offset(0, 1))],
+                                  color: AppColors.gold300,
+                                  fontWeight: FontWeight.w600,
+                                  shadows: [Shadow(color: OpeningColors.textShadow.withValues(alpha: 0.7), blurRadius: 8, offset: const Offset(0, 1))],
                                 ),
                               ),
                             ),
@@ -171,12 +195,24 @@ class OpeningFilm extends StatelessWidget {
                 ],
               ),
             ),
+                ],
+              ),
+            ),
           ],
         );
       },
     );
   }
 }
+
+/// The camera's pull-back (5.3 - 6.3 s): how much wider the view is.
+double _camera(double t) => 1 + .5 * _ioC(_seg(t, 5.3, 6.3));
+
+/// Where the sun is, and how big: it clears the horizon, then (2.5 - 3.2 s)
+/// climbs to where the seal opens and stays behind it.
+double _sunUp(double t) => _ioC(_seg(t, 2.5, 3.2));
+double _sunY(double t) => _lerp(_lerp(_hor + 30, _hor - 30, _oC(_seg(t, .3, 2.4))), _cy, _sunUp(t));
+double _sunR(double t) => _lerp(19, 30, _sunUp(t));
 
 /// One of the gold rules either side of the tagline, drawn out from the text.
 class _Rule extends StatelessWidget {
@@ -189,45 +225,15 @@ class _Rule extends StatelessWidget {
   Widget build(BuildContext context) => Transform.scale(
     scaleX: grow,
     alignment: from,
-    child: Container(width: 26, height: 1.5, color: OpeningColors.gold),
-  );
-}
-
-/// A window's name, on a small dark tab so it reads over the weave.
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: OpeningColors.shade.withValues(alpha: .88),
-      borderRadius: BorderRadius.circular(3),
-      border: Border.all(color: OpeningColors.gold.withValues(alpha: .7), width: .8),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(text, style: AppTypography.openingLabel),
-      ),
-    ),
+    child: Container(width: 26, height: 1.5, color: AppColors.gold300),
   );
 }
 
 // ---------------------------------------------------------------------------
-// The film's clock.
+// The film's clock: timings and easings.
 
 const _w = 360.0, _h = 760.0;
-const _cx = 180.0, _cy = 379.0;
-
-/// The name's and the tagline's tops, and the flare between them: the seal
-/// (lifted to _cy - 40) and these sit as one group centred on the screen.
-const _titleTop = 481.0, _taglineTop = 523.0, _flareY = 530.0;
-
-/// The weave's centre, where it parts.
-const _wc = Offset(_cx, 380);
+const _hor = 440.0, _imp = 488.0, _cx = 180.0, _cy = 330.0;
 
 double _cl(double x) => x.clamp(0.0, 1.0);
 double _seg(double t, double a, double b) => _cl((t - a) / (b - a));
@@ -235,32 +241,21 @@ double _lerp(double a, double b, double p) => a + (b - a) * p;
 double _oC(double p) => 1 - math.pow(1 - p, 3).toDouble();
 double _oQ(double p) => 1 - math.pow(1 - p, 5).toDouble();
 double _ioC(double p) => p < .5 ? 4 * p * p * p : 1 - math.pow(-2 * p + 2, 3) / 2;
+double _iQ(double p) => p * p;
 
-/// Eases out past the mark and settles back: a window snapping open.
-double _oB(double p) {
-  const c1 = 1.70158, c3 = c1 + 1;
-  return 1 + c3 * math.pow(p - 1, 3) + c1 * math.pow(p - 1, 2);
+/// The whole scene breathes in, very slightly, and back by 4.2 s.
+double _zoom(double t) => 1 + .045 * math.sin(math.pi * _seg(t, 0, 4.2));
+
+/// Zooms [canvas] about the scene's centre, as the whole film does.
+void _zoomed(Canvas canvas, double t) {
+  final k = _zoom(t);
+  canvas.translate(_cx, _cy);
+  canvas.scale(k);
+  canvas.translate(-_cx, -_cy);
 }
 
-/// Where the weave has parted: a circle from the centre that, once it meets
-/// the sides, stretches into a rounded rectangle inset evenly from every edge
-/// of the screen, so the weave stays as an even frame. Null before it starts.
-RRect? _opening(double t, Rect visible) {
-  final e = _ioC(_seg(t, 2.6, 3.5));
-  if (e <= 0) return null;
-  final full = visible.deflate(_frame);
-  final lo = math.min(full.width, full.height), hi = math.max(full.width, full.height);
-  final s = e * hi;
-  final w = math.min(s, full.width), h = math.min(s, full.height);
-  final k = hi > lo ? _cl((s - lo) / (hi - lo)) : 1.0;
-  final r = _lerp(math.min(w, h) / 2, 28, k);
-  return RRect.fromRectAndRadius(Rect.fromCenter(center: full.center, width: w, height: h), Radius.circular(r));
-}
-
-/// The weave's width around the opening, on every side.
-const _frame = 22.0;
-
-/// The seal's centre height, radius, how far it has opened, and opacity.
+/// The seal's centre height, radius, how far its ripple has opened, and
+/// opacity, at [t].
 class _SealGeom {
   const _SealGeom(this.y, this.r, this.rr, this.a);
 
@@ -273,552 +268,667 @@ class _SealGeom {
   final double y, r, rr, a;
 }
 
-// ---------------------------------------------------------------------------
-// The weave: a banig of two families of strips at right angles, each going
-// over and under the other in turn.
-
-class _WeavePainter extends CustomPainter {
-  _WeavePainter(this.t, this.visible);
-
-  final double t;
-  final Rect visible;
-
-  static const _s = 34.0, _n = 13, _r = 470.0;
-
-  static const _natural = [OpeningColors.gold, OpeningColors.abacaStemTop, OpeningColors.trunkLight];
-  static const _dyed = [OpeningColors.camote, OpeningColors.seaFallbackTop, OpeningColors.fishBack];
-
-  /// How far strip [i] of a family has slid in, from -_r to _r.
-  double _reach(int i, double delay) {
-    final d = (i + .5).abs() * .034 + delay;
-    return _lerp(-_r, _r, _oC(_seg(t, .05 + d, .6 + d)));
+/// Seeded randomness, so the drop's crown and the fish's spray fall the same
+/// way every time.
+class _Rnd {
+  int _seed = 7;
+  double next() {
+    _seed = _seed * 16807 % 2147483647;
+    return _seed / 2147483647;
   }
+}
+
+class _Crown {
+  const _Crown(this.vx, this.vy, this.r);
+  final double vx, vy, r;
+}
+
+/// The drop's crown of droplets; the same throw serves each fish's splash.
+final List<_Crown> _crown = () {
+  final rnd = _Rnd();
+  return [
+    for (var i = 0; i < 9; i++)
+      _Crown((-1 + 2 * i / 8) * 62 * (.7 + rnd.next() * .5), -(70 + rnd.next() * 60), 1 + rnd.next() * 1.1),
+  ];
+}();
+
+// ---------------------------------------------------------------------------
+// The sea shader, loaded once.
+
+class _FilmAssets {
+  static ui.FragmentProgram? sea;
+  static bool ready = false;
+  static Future<void>? _loading;
+
+  static Future<void> load() => _loading ??= _load();
+
+  static Future<void> _load() async {
+    try {
+      sea = await ui.FragmentProgram.fromAsset('shaders/opening_scene.frag');
+    } catch (_) {
+      // The still sea stands in.
+    }
+    ready = true;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The sea: a shader over the whole screen, mapped onto the design space.
+
+class _SeaPainter extends CustomPainter {
+  _SeaPainter(this.t, this.scale, this.offset);
+
+  final double t, scale;
+  final Offset offset;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final hole = _opening(t, visible);
+    final a = _seg(t, 0, .8);
+    final program = _FilmAssets.sea;
+    if (program != null) {
+      final shader = program.fragmentShader()
+        ..setFloat(0, t)
+        ..setFloat(1, a)
+        ..setFloat(2, _hor)
+        ..setFloat(3, _sunY(t))
+        ..setFloat(4, _sunR(t))
+        ..setFloat(5, _camera(t))
+        ..setFloat(6, _oC(_seg(t, .15, .95)) * (1 - _seg(t, 3.0, 3.6)))
+        ..setFloat(7, _oC(_seg(t, .45, 1.4)))
+        ..setFloat(8, scale)
+        ..setFloat(9, offset.dx)
+        ..setFloat(10, offset.dy)
+        ..setFloat(11, _oC(_seg(t, 0, 1.5)))
+        ..setFloat(12, _ioC(_seg(t, 3.3, 4.3)));
+      canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+      return;
+    }
+    canvas.drawRect(Offset.zero & size, Paint()..color = OpeningColors.navy);
     canvas.save();
-    if (hole != null) {
-      canvas.clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(const Rect.fromLTRB(-600, -600, 960, 1360))
-          ..addRRect(hole),
-      );
-    }
-    canvas.translate(_wc.dx, _wc.dy);
-    canvas.rotate(math.pi / 4);
-    // A breath of movement, so the weave is alive while it holds.
-    canvas.translate(math.sin(t * .8) * 2, 0);
-
-    // In the rotated frame the natural strips run down (along v) and the dyed
-    // ones run left (along u). A natural strip i covers u in [i*s, (i+1)*s].
-    final down = [for (var i = -_n; i < _n; i++) _reach(i, 0)];
-    final left = [for (var j = -_n; j < _n; j++) -_reach(j, .12)];
-
-    for (var j = -_n; j < _n; j++) {
-      final from = left[j + _n];
-      if (from >= _r) continue;
-      _strip(canvas, Rect.fromLTRB(from, j * _s, _r, (j + 1) * _s), _dyed[(j % 3 + 3) % 3], false);
-    }
-    for (var i = -_n; i < _n; i++) {
-      final to = down[i + _n];
-      if (to <= -_r) continue;
-      _strip(canvas, Rect.fromLTRB(i * _s, -_r, (i + 1) * _s, to), _natural[(i % 3 + 3) % 3], true);
-    }
-    // Where a dyed strip goes over, it is drawn again on top, shaded where
-    // it dips under at each end of the cell.
-    for (var j = -_n; j < _n; j++) {
-      final from = left[j + _n];
-      for (var i = -_n; i < _n; i++) {
-        if ((i + j).isOdd) continue;
-        final cell = Rect.fromLTRB(i * _s, j * _s, (i + 1) * _s, (j + 1) * _s);
-        if (cell.left < from) continue;
-        _strip(canvas, cell, _dyed[(j % 3 + 3) % 3], false);
-        _dip(canvas, cell, false);
-      }
-    }
-    // And where a natural strip goes over, it too dips at the cell's ends.
-    for (var i = -_n; i < _n; i++) {
-      final to = down[i + _n];
-      for (var j = -_n; j < _n; j++) {
-        if ((i + j).isEven) continue;
-        final cell = Rect.fromLTRB(i * _s, j * _s, (i + 1) * _s, (j + 1) * _s);
-        if (cell.bottom > to || cell.left < left[j + _n]) continue;
-        _dip(canvas, cell, true);
-      }
-    }
-    // Once the windows open the weave steps back, so they read first.
-    final dim = _seg(t, .95, 1.5);
-    if (dim > 0) canvas.drawPaint(Paint()..color = OpeningColors.shade.withValues(alpha: .42 * dim));
-    canvas.restore();
-
-    // A gold edge where the weave parts.
-    if (hole != null) {
-      canvas.drawRRect(
-        hole,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = OpeningColors.goldLight.withValues(alpha: .8),
-      );
-      canvas.drawRRect(
-        hole.deflate(6),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .8
-          ..color = OpeningColors.gold.withValues(alpha: .5),
-      );
-    }
-  }
-
-  /// A length of strip with its fibre running along it.
-  void _strip(Canvas canvas, Rect r, Color color, bool vertical) {
-    canvas.drawRect(r.deflate(.6), Paint()..color = color);
-    final fibre = Paint()
-      ..strokeWidth = .6
-      ..color = OpeningColors.cloud.withValues(alpha: vertical ? .22 : .14);
-    for (final f in const [.22, .5, .78]) {
-      if (vertical) {
-        final x = r.left + r.width * f;
-        canvas.drawLine(Offset(x, r.top), Offset(x, r.bottom), fibre);
-      } else {
-        final y = r.top + r.height * f;
-        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), fibre);
-      }
-    }
-  }
-
-  /// The shade where a strip, going over, dips under its neighbours.
-  void _dip(Canvas canvas, Rect cell, bool vertical) {
-    final a = vertical ? cell.topCenter : cell.centerLeft;
-    final b = vertical ? cell.bottomCenter : cell.centerRight;
+    canvas.translate(offset.dx, offset.dy);
+    canvas.scale(scale);
     canvas.drawRect(
-      cell.deflate(.6),
+      const Rect.fromLTRB(-2000, _hor, 2360, 2000),
       Paint()
-        ..shader = ui.Gradient.linear(
-          a,
-          b,
-          [
-            OpeningColors.shade.withValues(alpha: .38),
-            OpeningColors.shade.withValues(alpha: 0),
-            OpeningColors.cloud.withValues(alpha: .08),
-            OpeningColors.shade.withValues(alpha: 0),
-            OpeningColors.shade.withValues(alpha: .38),
-          ],
-          const [0, .22, .5, .78, 1],
-        ),
+        ..shader = ui.Gradient.linear(const Offset(0, _hor), const Offset(0, _h), [
+          OpeningColors.seaFallbackTop.withValues(alpha: a),
+          OpeningColors.seaFallbackDeep.withValues(alpha: a),
+        ]),
     );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_WeavePainter old) => old.t != t || old.visible != visible;
+  bool shouldRepaint(_SeaPainter old) => old.t != t || old.scale != scale || old.offset != offset;
 }
 
 // ---------------------------------------------------------------------------
-// The windows: five diamonds that open in the weave, each a small scene.
+// The shore at dawn: the sun, its path on the water, Malawmawan Island, and
+// the mainland's spring and river.
 
-typedef _Scene = void Function(Canvas canvas, double d, double t);
+Color _cloud(double a) => OpeningColors.cloud.withValues(alpha: _cl(a));
 
-class _Window {
-  const _Window(this.at, this.d, this.open, this.label, this.scene);
+class _ShorePainter extends CustomPainter {
+  _ShorePainter(this.t);
 
-  /// Its centre, its half-diagonal, and when it starts to open.
-  final Offset at;
-  final double d, open;
-  final String label;
-  final _Scene scene;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shore = _oC(_seg(t, .15, .95)) * (1 - _seg(t, 3.0, 3.6));
+    if (shore <= 0) return;
+    canvas.save();
+    _zoomed(canvas, t);
+    // The spring welling up at the river's source.
+    final spring = _seg(t, .45, .8) * shore;
+    for (var j = 0; j < 3 && spring > 0; j++) {
+      final p = (t * 1.1 + j / 3) % 1;
+      canvas.save();
+      canvas.translate(34, 404);
+      canvas.scale(1, .45);
+      canvas.drawCircle(
+        Offset.zero,
+        1.5 + 5 * p,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .8
+          ..color = _cloud((1 - p) * .6 * spring),
+      );
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ShorePainter old) => old.t != t;
 }
 
-const _windows = [
-  _Window(Offset(_cx, _cy), 76, 1.0, 'MALAWMAWAN ISLAND', _island),
-  _Window(Offset(86, _cy - 152), 58, 1.25, 'SPRINGS & RIVERS', _springs),
-  _Window(Offset(274, _cy - 152), 58, 1.45, 'FRESH SEAFOOD', _seafood),
-  _Window(Offset(86, _cy + 162), 58, 1.65, 'ROOT CROPS', _roots),
-  _Window(Offset(274, _cy + 162), 58, 1.85, 'COPRA & ABACA', _copra),
+// ---------------------------------------------------------------------------
+// The foreground: the drop, the fish, and the harvest.
+
+/// One fish's leap: out of the water at [x0], back in at [x1].
+typedef _Leap = ({double start, double dur, double x0, double x1, double base, double peak, double len});
+
+const List<_Leap> _leaps = [
+  (start: .95, dur: .62, x0: 58, x1: 146, base: 512, peak: 456, len: 24),
+  (start: 1.25, dur: .58, x0: 306, x1: 226, base: 540, peak: 482, len: 20),
+  (start: 1.55, dur: .5, x0: 112, x1: 168, base: 572, peak: 528, len: 16),
 ];
 
-/// How far a window has gathered into the centre (0 - 1).
-double _gather(double t, _Window w) => _ioC(_seg(t, 2.55 + (w.open - 1) * .08, 3.15 + (w.open - 1) * .08));
-
-double _labelIn(double t, _Window w) => _seg(t, w.open + .3, w.open + .5) * (1 - _seg(t, 2.4, 2.6));
-
-class _WindowsPainter extends CustomPainter {
-  _WindowsPainter(this.t);
+class _FilmPainter extends CustomPainter {
+  _FilmPainter(this.t);
 
   final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The centre window last, on top as the others gather into it.
-    for (final w in [..._windows.skip(1), _windows.first]) {
-      final open = _seg(t, w.open, w.open + .5);
-      if (open <= 0) continue;
-      final g = _gather(t, w);
-      final alpha = 1 - _seg(t, 2.95 + (w.open - 1) * .08, 3.3 + (w.open - 1) * .08);
-      if (alpha <= 0) continue;
-      final at = Offset.lerp(w.at, const Offset(_cx, _cy), g)!;
-      final k = _oB(open) * (1 - .8 * g);
-      final d = w.d;
-      final diamond = Path()
-        ..moveTo(0, -d)
-        ..lineTo(d, 0)
-        ..lineTo(0, d)
-        ..lineTo(-d, 0)
-        ..close();
+    canvas.save();
+    _zoomed(canvas, t);
+    _drop(canvas);
+    for (final leap in _leaps) {
+      _fish(canvas, leap);
+    }
+    _banca(canvas);
+    canvas.restore();
+  }
 
+  /// A banca sails across the bay with the town's harvest aboard: a bundle
+  /// of abaca, coconuts for copra and a basket of camote. Close to the
+  /// viewer and backlit by the rising sun; it crosses the whole frame.
+  void _banca(Canvas canvas) {
+    final u = (t - 1.7) / 2.4;
+    if (u <= 0 || u >= 1) return;
+    final x = _lerp(500, -150, u);
+    const y = 606.0;
+    final bob = math.sin(t * 2.6) * 1.8;
+    final roll = math.sin(t * 2.1 + .6) * .022;
+
+    // Its shadow on the water, and the wake spreading behind it.
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(x + 6, y + 9), width: 210, height: 14),
+      Paint()
+        ..color = OpeningColors.boatShadow.withValues(alpha: .28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+    final rnd = math.Random(3);
+    for (var k = 0; k < 42; k++) {
+      final back = 70 + rnd.nextDouble() * 170;
+      final spread = (back - 60) * .11 * (rnd.nextBool() ? 1 : -1);
+      final age = (back - 70) / 170;
+      final wob = math.sin(t * 4 + k) * 1.5;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x + back, y + 8 + spread + wob), width: 6 + rnd.nextDouble() * 14, height: 1.2 + rnd.nextDouble() * 1.4),
+        Paint()..color = _cloud(.5 * (1 - age) * (.4 + rnd.nextDouble() * .6)),
+      );
+    }
+
+    // The reflection: the boat upside down, broken into wavering strips.
+    for (var i = 0; i < 9; i++) {
+      final top = y + 9 + i * 5.0;
       canvas.save();
-      canvas.translate(at.dx, at.dy);
-      canvas.rotate(g * math.pi / 2);
-      canvas.scale(k);
-      if (alpha < 1) canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: alpha));
-      canvas.drawPath(
-        diamond.shift(const Offset(0, 5)),
-        Paint()
-          ..color = OpeningColors.shade.withValues(alpha: .55)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
-      canvas.save();
-      canvas.clipPath(diamond);
-      w.scene(canvas, d, t);
-      canvas.restore();
-      // The frame: a gold edge with a fine pale line inside it.
-      canvas.drawPath(
-        diamond,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeJoin = StrokeJoin.miter
-          ..color = OpeningColors.gold,
-      );
-      canvas.drawPath(
-        diamond.transform(Matrix4.diagonal3Values(.9, .9, 1).storage),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .8
-          ..color = OpeningColors.cloud.withValues(alpha: .7),
-      );
-      if (alpha < 1) canvas.restore();
+      canvas.clipRect(Rect.fromLTWH(x - 140, top, 280, 5));
+      canvas.translate(x + math.sin(t * 3 + i * 1.3) * (1.5 + i * .5), y + 9);
+      canvas.scale(1, -.55);
+      _boatBody(canvas, alpha: .22 - i * .018, reflection: true);
       canvas.restore();
     }
+
+    canvas.save();
+    canvas.translate(x, y + bob);
+    canvas.rotate(roll);
+    _boatBody(canvas, alpha: 1, reflection: false);
+    canvas.restore();
+
+    // Spray thrown off the bow.
+    for (var k = 0; k < 10; k++) {
+      final ph = (t * 2.2 + k * .1) % 1;
+      canvas.drawCircle(
+        Offset(x - 104 - ph * 10 + k * 1.5, y + 4 - math.sin(ph * math.pi) * (4 + k % 3)),
+        .8 + (k % 3) * .4,
+        Paint()..color = _cloud((1 - ph) * .7),
+      );
+    }
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(x - 98, y + 9), width: 26, height: 4),
+      Paint()
+        ..color = _cloud(.75)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+    );
+  }
+
+  /// The banca in its own frame: waterline at y = 8, bow to the left.
+  void _boatBody(Canvas canvas, {required double alpha, required bool reflection}) {
+    Color c(Color color, [double a = 1]) => color.withValues(alpha: a * alpha);
+    final flutter = reflection ? 0.0 : math.sin(t * 4.2) * 1.4;
+
+    // The far outrigger float, half hidden behind the hull.
+    canvas.drawLine(const Offset(-96, -2), const Offset(92, -2), Paint()
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..color = c(OpeningColors.bambooFar, .8));
+
+    // Mast, boom and sail.
+    canvas.drawLine(const Offset(-6, -10), const Offset(-4, -112), Paint()
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..color = c(OpeningColors.mastWood));
+    final sail = Path()
+      ..moveTo(-3, -108)
+      ..cubicTo(16 + flutter, -92, 40 + flutter, -60, 58 + flutter, -22)
+      ..lineTo(-1, -20)
+      ..close();
+    canvas.drawPath(
+      sail,
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(-3, -108), const Offset(50, -20), [
+          c(OpeningColors.sailLit),
+          c(OpeningColors.sail),
+          c(OpeningColors.sailShade),
+        ], const [0, .45, 1]),
+    );
+    if (!reflection) {
+      // Sunlight glowing through the canvas, its seams and a patch.
+      canvas.save();
+      canvas.clipPath(sail);
+      canvas.drawCircle(
+        const Offset(-10, -70),
+        60,
+        Paint()
+          ..shader = ui.Gradient.radial(const Offset(-10, -70), 60, [
+            OpeningColors.sailGlow.withValues(alpha: .45),
+            OpeningColors.sailGlow.withValues(alpha: 0),
+          ]),
+      );
+      final seam = Paint()
+        ..strokeWidth = .7
+        ..color = OpeningColors.sailSeam.withValues(alpha: .35);
+      for (var k = 1; k < 6; k++) {
+        final yy = -108 + k * 15.0;
+        canvas.drawLine(Offset(-4, yy), Offset(60, yy + 9), seam);
+      }
+      canvas.restore();
+    }
+    // Boom and rigging.
+    canvas.drawLine(Offset(-6, -21), Offset(60 + flutter, -23), Paint()
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..color = c(OpeningColors.mastWood));
+    final rope = Paint()
+      ..strokeWidth = .6
+      ..color = c(OpeningColors.rope, .8);
+    canvas.drawLine(const Offset(-4, -110), const Offset(-82, -14), rope);
+    canvas.drawLine(const Offset(-4, -110), const Offset(78, -12), rope);
+
+    // The cargo, piled amidships.
+    for (final (o, r, green) in const [
+      (Offset(-58, -17), 6.2, true),
+      (Offset(-47, -18), 6.6, false),
+      (Offset(-52, -26), 6.0, true),
+      (Offset(-40, -17), 5.8, true),
+    ]) {
+      canvas.drawCircle(
+        o,
+        r,
+        Paint()
+          ..shader = ui.Gradient.radial(o - Offset(r * .35, r * .4), r * 1.3, [
+            c(green ? OpeningColors.coconutLit : OpeningColors.coconutDryLit),
+            c(green ? OpeningColors.coconutShade : OpeningColors.coconutDryShade),
+          ]),
+      );
+    }
+    // Abaca: pale bundles of fibre, tied.
+    for (final (x0, w) in const [(-30.0, 20.0), (-12.0, 18.0)]) {
+      final r = Rect.fromLTWH(x0, -27, w, 13);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(r, const Radius.circular(4)),
+        Paint()..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [c(OpeningColors.abacaBundleLit), c(OpeningColors.abacaBundleShade)]),
+      );
+      final strand = Paint()
+        ..strokeWidth = .5
+        ..color = c(OpeningColors.abacaStrand, .6);
+      for (var k = 1; k < 5; k++) {
+        canvas.drawLine(Offset(x0 + 1, -27 + k * 2.6), Offset(x0 + w - 1, -27.5 + k * 2.6), strand);
+      }
+      canvas.drawLine(Offset(x0 + w * .5, -27), Offset(x0 + w * .5, -14), Paint()
+        ..strokeWidth = 1.6
+        ..color = c(OpeningColors.abacaTie));
+    }
+    // A woven basket of camote.
+    for (final (o, w) in const [(Offset(20, -27), 9.0), (Offset(28, -28), 8.0), (Offset(24, -31), 7.0)]) {
+      canvas.drawOval(Rect.fromCenter(center: o, width: w * 1.5, height: w), Paint()..color = c(OpeningColors.camote));
+    }
+    final basket = Path()
+      ..moveTo(12, -27)
+      ..lineTo(38, -27)
+      ..lineTo(35, -14)
+      ..lineTo(15, -14)
+      ..close();
+    canvas.drawPath(basket, Paint()..shader = ui.Gradient.linear(const Offset(0, -27), const Offset(0, -14), [c(OpeningColors.basketLit), c(OpeningColors.basketShade)]));
+    final weave = Paint()
+      ..strokeWidth = .55
+      ..color = c(OpeningColors.basketWeave, .7);
+    for (var k = 0; k < 4; k++) {
+      canvas.drawLine(Offset(12.5 + k * .4, -24 + k * 3), Offset(37.5 - k * .4, -24 + k * 3), weave);
+    }
+    for (var k = 0; k < 7; k++) {
+      canvas.drawLine(Offset(15 + k * 3.4, -27), Offset(16.5 + k * 3, -14), weave);
+    }
+
+    // The hull: long and narrow, sweeping up to a point at each end.
+    final hull = Path()
+      ..moveTo(-112, -24)
+      ..quadraticBezierTo(-98, -12, -76, -13)
+      ..lineTo(80, -13)
+      ..quadraticBezierTo(98, -13, 108, -22)
+      ..quadraticBezierTo(102, -2, 84, 6)
+      ..quadraticBezierTo(0, 12, -86, 6)
+      ..quadraticBezierTo(-104, -2, -112, -24)
+      ..close();
+    canvas.drawPath(
+      hull,
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(0, -14), const Offset(0, 10), [
+          c(OpeningColors.hullLit),
+          c(OpeningColors.hullMid),
+          c(OpeningColors.hullShade),
+        ], const [0, .45, 1]),
+    );
+    canvas.save();
+    canvas.clipPath(hull);
+    // A dark band at the waterline, and the planking.
+    canvas.drawRect(const Rect.fromLTRB(-120, 2, 120, 14), Paint()..color = c(OpeningColors.hullWaterline, .85));
+    canvas.drawRect(
+      const Rect.fromLTRB(-120, -14, 120, 3),
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(-110, 0), const Offset(110, 0), [
+          c(OpeningColors.sunsetWarm, .22),
+          c(OpeningColors.sunsetWarm, .05),
+          c(OpeningColors.hullGrime, .12),
+        ], const [0, .5, 1]),
+    );
+    final grime = math.Random(11);
+    for (var k = 0; k < 26; k++) {
+      final gx = -100 + grime.nextDouble() * 200, gy = -4 + grime.nextDouble() * 6;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(gx, gy), width: 4 + grime.nextDouble() * 10, height: 1 + grime.nextDouble() * 2.5),
+        Paint()..color = c(OpeningColors.hullGrime, .08 + grime.nextDouble() * .1),
+      );
+    }
+    final plank = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .6
+      ..color = c(OpeningColors.hullPlank, .55);
+    for (final dy in const [-6.0, -1.0]) {
+      canvas.drawPath(Path()..moveTo(-108, dy - 8)..quadraticBezierTo(0, dy + 4, 106, dy - 8), plank);
+    }
+    canvas.restore();
+    // Trim along the gunwale, and the sun along the bow's edge.
+    canvas.drawPath(
+      Path()
+        ..moveTo(-110, -22)
+        ..quadraticBezierTo(-97, -11, -76, -11)
+        ..lineTo(80, -11)
+        ..quadraticBezierTo(97, -11, 106, -20),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = c(OpeningColors.hullTrim),
+    );
+    if (!reflection) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-112, -24)
+          ..quadraticBezierTo(-98, -12, -76, -13)
+          ..lineTo(80, -13)
+          ..quadraticBezierTo(98, -13, 108, -22),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .9
+          ..color = OpeningColors.rimLight.withValues(alpha: .9),
+      );
+    }
+
+    // The near outrigger: bamboo arms arching out to a jointed float.
+    final arm = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2.6
+      ..color = c(OpeningColors.bamboo);
+    for (final ax in const [-52.0, 46.0]) {
+      canvas.drawPath(Path()..moveTo(ax + 2, -12)..cubicTo(ax - 2, -21, ax - 12, -17, ax - 15, 9), arm);
+    }
+    final float = Paint()
+      ..strokeWidth = 3.6
+      ..strokeCap = StrokeCap.round
+      ..shader = ui.Gradient.linear(const Offset(0, 8), const Offset(0, 13), [c(OpeningColors.bambooLit), c(OpeningColors.bamboo)]);
+    canvas.drawLine(const Offset(-104, 9.5), const Offset(98, 9.5), float);
+    final node = Paint()
+      ..strokeWidth = .9
+      ..color = c(OpeningColors.bambooNode);
+    for (var k = 0; k < 9; k++) {
+      final nx = -96.0 + k * 23;
+      canvas.drawLine(Offset(nx, 7.8), Offset(nx, 11.2), node);
+    }
+    if (!reflection) {
+      // Water lapping along the float.
+      for (var k = 0; k < 14; k++) {
+        final fx = -100.0 + k * 14.5 + math.sin(t * 3 + k) * 2;
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(fx, 11.6), width: 9, height: 1.6),
+          Paint()..color = _cloud(.45 + .2 * math.sin(t * 5 + k * 1.7)),
+        );
+      }
+    }
+  }
+
+  /// A drop of Castilla's spring water falls and breaks the bay.
+  void _drop(Canvas canvas) {
+    if (t < .5) {
+      final f = _iQ(_seg(t, .12, .5)), y = _lerp(70, _imp - 6, f), a = _seg(t, .04, .14);
+      // Its reflection rises to meet it.
+      final ry = _imp + (_imp - y) * .32, ra = a * .5 * f;
+      canvas.save();
+      canvas.translate(_cx + math.sin(t * 30) * .6, ry);
+      canvas.scale(1, -.55);
+      _dropShape(canvas, ra);
+      canvas.restore();
+      canvas.drawRect(
+        Rect.fromLTWH(_cx - .6, y - 30 * f, 1.2, 30 * f),
+        Paint()..shader = ui.Gradient.linear(Offset(0, y - 30), Offset(0, y), [_cloud(0), _cloud(.3 * a)]),
+      );
+      canvas.save();
+      canvas.translate(_cx, y);
+      canvas.scale(1, 1 + .3 * f);
+      _dropShape(canvas, a);
+      canvas.restore();
+      return;
+    }
+    final fl = _seg(t, .5, .9);
+    if (fl < 1) {
+      canvas.save();
+      canvas.translate(_cx, _imp);
+      canvas.scale(1, .24);
+      canvas.drawCircle(
+        Offset.zero,
+        46,
+        Paint()..shader = ui.Gradient.radial(Offset.zero, 46, [_cloud(math.sin(math.pi * fl) * .6), _cloud(0)]),
+      );
+      canvas.restore();
+    }
+    _crownAt(canvas, const Offset(_cx, _imp), t - .5, 1);
+    final j = _seg(t, .58, .95);
+    if (j > 0 && j < 1) {
+      canvas.save();
+      canvas.translate(_cx, _imp - 40 * math.sin(math.pi * j));
+      canvas.scale(.45);
+      _dropShape(canvas, 1 - j * .5);
+      canvas.restore();
+    }
+  }
+
+  /// Droplets thrown up where something breaks the water, [age] seconds ago.
+  void _crownAt(Canvas canvas, Offset at, double age, double size) {
+    if (age < 0 || age >= .55) return;
+    final paint = Paint()..color = _cloud(.9 * (1 - age / .55));
+    for (final c in _crown) {
+      final y = at.dy + c.vy * size * age + 230 * age * age;
+      if (y > at.dy + 1) continue;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(at.dx + c.vx * size * age, y), width: c.r * 2 * size, height: c.r * 2.6 * size),
+        paint,
+      );
+    }
+  }
+
+  void _dropShape(Canvas canvas, double alpha) {
+    if (alpha <= 0) return;
+    final path = Path()
+      ..moveTo(0, -12)
+      ..cubicTo(3, -6, 6.5, -1, 6.5, 3)
+      ..arcTo(Rect.fromCircle(center: const Offset(0, 3), radius: 6.5), 0, math.pi, false)
+      ..cubicTo(-6.5, -1, -3, -6, 0, -12)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          const Offset(0, 2),
+          8,
+          [
+            OpeningColors.blue.withValues(alpha: .25 * alpha),
+            OpeningColors.dropLight.withValues(alpha: .55 * alpha),
+            _cloud(.95 * alpha),
+          ],
+          const [0, .7, 1],
+          TileMode.clamp,
+          null,
+          const Offset(-1, 3),
+          1,
+        ),
+    );
+    canvas.save();
+    canvas.translate(-2.2, 1);
+    canvas.rotate(-.4);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 2.6, height: 4),
+      Paint()..color = AppColors.surface.withValues(alpha: .95 * alpha),
+    );
+    canvas.restore();
+  }
+
+  /// A fish leaps from the bay in an arc and dives back in.
+  void _fish(Canvas canvas, _Leap l) {
+    final fade = 1 - _seg(t, 2.6, 3.0);
+    if (fade <= 0) return;
+    // Rings where it leaves the water and where it returns.
+    for (final (x, at) in [(l.x0, l.start), (l.x1, l.start + l.dur)]) {
+      final age = t - at;
+      if (age < 0 || age > .9) continue;
+      for (final lag in const [0.0, .18]) {
+        final p = _cl((age - lag) / .72);
+        if (p <= 0 || p >= 1) continue;
+        canvas.save();
+        canvas.translate(x, l.base);
+        canvas.scale(1, .26);
+        canvas.drawCircle(
+          Offset.zero,
+          5 + l.len * 1.3 * _oC(p),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2 * (1 - p) + .4
+            ..color = _cloud((1 - p) * .35 * fade),
+        );
+        canvas.restore();
+      }
+      _crownAt(canvas, Offset(x, l.base), age, l.len / 46);
+    }
+
+    final p = (t - l.start) / l.dur;
+    if (p <= 0 || p >= 1) return;
+    final x = _lerp(l.x0, l.x1, p);
+    final y = l.base - (l.base - l.peak) * 4 * p * (1 - p);
+    final dx = l.x1 - l.x0, dy = -(l.base - l.peak) * 4 * (1 - 2 * p);
+    final left = dx < 0;
+    canvas.save();
+    // Below the waterline the fish is hidden.
+    canvas.clipRect(Rect.fromLTRB(-200, -200, _w + 200, l.base));
+    canvas.translate(x, y);
+    canvas.rotate(math.atan2(dy, dx));
+    if (left) canvas.scale(1, -1);
+    _fishShape(canvas, l.len, fade);
+    canvas.restore();
+  }
+
+  void _fishShape(Canvas canvas, double len, double alpha) {
+    final L = len;
+    final wag = math.sin(t * 28) * .12;
+    // Tail, swishing.
+    canvas.save();
+    canvas.translate(-L * .34, 0);
+    canvas.rotate(wag);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(-L * .24, -L * .17)
+        ..quadraticBezierTo(-L * .16, 0, -L * .24, L * .17)
+        ..close(),
+      Paint()..color = OpeningColors.fishFin.withValues(alpha: alpha),
+    );
+    canvas.restore();
+    // Dorsal fin.
+    canvas.drawPath(
+      Path()
+        ..moveTo(L * .12, -L * .15)
+        ..quadraticBezierTo(-L * .02, -L * .3, -L * .14, -L * .13)
+        ..close(),
+      Paint()..color = OpeningColors.fishFin.withValues(alpha: alpha),
+    );
+    // Body: blue back into a silver belly.
+    final body = Path()
+      ..moveTo(L * .5, 0)
+      ..cubicTo(L * .36, -L * .2, -L * .2, -L * .2, -L * .38, 0)
+      ..cubicTo(-L * .2, L * .17, L * .36, L * .17, L * .5, 0)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, -L * .16), Offset(0, L * .14), [
+          OpeningColors.fishBack.withValues(alpha: alpha),
+          OpeningColors.fishFin.withValues(alpha: alpha),
+          _cloud(alpha),
+        ], const [0, .45, 1]),
+    );
+    // A glint along its side, its gill, and its eye.
+    canvas.drawPath(
+      Path()
+        ..moveTo(L * .3, -L * .06)
+        ..quadraticBezierTo(0, -L * .11, -L * .26, -L * .03),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .9
+        ..strokeCap = StrokeCap.round
+        ..color = _cloud(.85 * alpha),
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(L * .3, 0), radius: L * .11),
+      math.pi * .65,
+      math.pi * .7,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .7
+        ..color = OpeningColors.fishBack.withValues(alpha: .6 * alpha),
+    );
+    canvas.drawCircle(Offset(L * .38, -L * .035), L * .04, Paint()..color = OpeningColors.shade.withValues(alpha: alpha));
+    canvas.drawCircle(Offset(L * .39, -L * .045), L * .014, Paint()..color = _cloud(alpha));
   }
 
   @override
-  bool shouldRepaint(_WindowsPainter old) => old.t != t;
-}
-
-// ---- The scenes, each in its window's own frame: centred, -d to d.
-
-void _sky(Canvas canvas, double d, List<Color> colors, List<double> stops, double toY) {
-  canvas.drawRect(
-    Rect.fromLTRB(-d, -d, d, d),
-    Paint()..shader = ui.Gradient.linear(Offset(0, -d), Offset(0, toY), colors, stops),
-  );
-}
-
-Paint _fill(Color c, [double a = 1]) => Paint()..color = c.withValues(alpha: a);
-
-Paint _line(Color c, double w, [double a = 1]) => Paint()
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = w
-  ..strokeCap = StrokeCap.round
-  ..color = c.withValues(alpha: a);
-
-/// Malawmawan Island at sunset: the sun on the bay, the island's white beach
-/// and palms.
-void _island(Canvas canvas, double d, double t) {
-  _sky(canvas, d, const [OpeningColors.camote, OpeningColors.blue, OpeningColors.goldLight], const [0, .6, 1], 10);
-  final sunY = _lerp(14, -4, _oC(_seg(t, 1.1, 2.6)));
-  canvas.drawCircle(Offset(18, sunY), 30, _fill(OpeningColors.goldLight, .45));
-  canvas.drawCircle(Offset(18, sunY), 15, _fill(OpeningColors.flareCore));
-  // The bay.
-  canvas.drawRect(
-    Rect.fromLTRB(-d, 12, d, d),
-    Paint()..shader = ui.Gradient.linear(const Offset(0, 12), Offset(0, d), const [OpeningColors.seaFallbackTop, OpeningColors.navy]),
-  );
-  for (var i = 0; i < 7; i++) {
-    final y = 17.0 + i * 6.5;
-    final w = 8 + i * 4.0;
-    final x = 18 + math.sin(t * 3 + i * 1.7) * 3;
-    canvas.drawLine(Offset(x - w / 2, y), Offset(x + w / 2, y), _line(OpeningColors.goldLight, 1.4, .8 - i * .08));
-  }
-  // The island and its beach.
-  final island = Path()
-    ..moveTo(-62, 13)
-    ..quadraticBezierTo(-50, 2, -36, 0)
-    ..quadraticBezierTo(-22, -6, -8, 1)
-    ..quadraticBezierTo(4, 6, 10, 13)
-    ..close();
-  canvas.drawPath(island, _fill(OpeningColors.shade));
-  canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTRB(-56, 10.5, 6, 13.5), const Radius.circular(2)), _fill(OpeningColors.sand));
-  for (final (x, h, lean) in const [(-44.0, 18.0, -.3), (-30.0, 22.0, -.05), (-20.0, 16.0, .25)]) {
-    final base = Offset(x, 2);
-    final top = base + Offset(lean * h, -h + math.sin(t * 2 + x) * .6);
-    canvas.drawPath(Path()..moveTo(base.dx, base.dy)..quadraticBezierTo(base.dx, base.dy - h * .6, top.dx, top.dy), _line(OpeningColors.shade, 1.6));
-    for (final ang in const [-2.8, -2.2, -1.1, -.4, .25]) {
-      final end = top + Offset(math.cos(ang), math.sin(ang) * .5 + .45) * 9;
-      canvas.drawLine(top, end, _line(OpeningColors.shade, 2));
-    }
-  }
-  // A banca heading home.
-  final bx = _lerp(60, 34, _seg(t, 1.2, 3.0));
-  canvas.drawPath(
-    Path()
-      ..moveTo(bx - 9, 30)
-      ..lineTo(bx + 9, 30)
-      ..lineTo(bx + 6, 34)
-      ..lineTo(bx - 6, 34)
-      ..close(),
-    _fill(OpeningColors.shade),
-  );
-  canvas.drawLine(Offset(bx - 13, 32), Offset(bx + 13, 32), _line(OpeningColors.shade, .9));
-  canvas.drawLine(Offset(bx, 30), Offset(bx, 20), _line(OpeningColors.shade, .9));
-}
-
-/// A spring wells up in the hills and runs down as a river.
-void _springs(Canvas canvas, double d, double t) {
-  _sky(canvas, d, const [OpeningColors.goldLight, OpeningColors.abacaFibre], const [0, 1], 0);
-  canvas.drawPath(
-    Path()
-      ..moveTo(-d, -4)
-      ..quadraticBezierTo(-20, -40, 10, -18)
-      ..quadraticBezierTo(30, -38, d, -10)
-      ..lineTo(d, d)
-      ..lineTo(-d, d)
-      ..close(),
-    _fill(OpeningColors.leafDark),
-  );
-  canvas.drawPath(
-    Path()
-      ..moveTo(-d, 14)
-      ..quadraticBezierTo(-10, -8, 20, 6)
-      ..quadraticBezierTo(40, 14, d, 8)
-      ..lineTo(d, d)
-      ..lineTo(-d, d)
-      ..close(),
-    _fill(OpeningColors.green),
-  );
-  // The river, from the spring down to the bottom of the window.
-  final river = Path()
-    ..moveTo(4, -20)
-    ..cubicTo(14, -8, -14, 0, -2, 12)
-    ..cubicTo(10, 24, -18, 32, -6, 60);
-  canvas.drawPath(river, _line(OpeningColors.seaFallbackTop, 7));
-  canvas.drawPath(river, _line(OpeningColors.blue, 4.5));
-  final metric = river.computeMetrics().first;
-  for (var k = 0; k < 5; k++) {
-    final s = (k * 18 + t * 30) % metric.length;
-    canvas.drawPath(metric.extractPath(s, math.min(metric.length, s + 5)), _line(OpeningColors.cloud, 1.4, .9));
-  }
-  // The spring's rings.
-  for (var j = 0; j < 3; j++) {
-    final p = (t * 1.1 + j / 3) % 1;
-    canvas.save();
-    canvas.translate(4, -21);
-    canvas.scale(1, .45);
-    canvas.drawCircle(Offset.zero, 2 + 9 * p, _line(OpeningColors.cloud, 1.1, (1 - p) * .9));
-    canvas.restore();
-  }
-  // Stones on the banks.
-  for (final (x, y, r) in const [(-16.0, 20.0, 3.0), (10.0, 34.0, 2.5), (-20.0, 42.0, 2.2), (14.0, 2.0, 2.0)]) {
-    canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: r * 2.4, height: r * 1.5), _fill(OpeningColors.sand, .85));
-  }
-}
-
-/// Under the bay: fish going by, a crab on the sand, light from above.
-void _seafood(Canvas canvas, double d, double t) {
-  _sky(canvas, d, const [OpeningColors.seaFallbackTop, OpeningColors.navy, OpeningColors.shade], const [0, .55, 1], d);
-  for (final x in const [-24.0, 0.0, 22.0]) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(x - 3, -d)
-        ..lineTo(x + 3, -d)
-        ..lineTo(x + 14, d)
-        ..lineTo(x - 2, d)
-        ..close(),
-      _fill(OpeningColors.goldLight, .07 + .04 * math.sin(t * 2 + x)),
-    );
-  }
-  // Sand, and seagrass swaying.
-  canvas.drawPath(
-    Path()
-      ..moveTo(-d, 34)
-      ..quadraticBezierTo(0, 26, d, 36)
-      ..lineTo(d, d)
-      ..lineTo(-d, d)
-      ..close(),
-    _fill(OpeningColors.sand, .8),
-  );
-  for (final (x, h) in const [(-28.0, 26.0), (-22.0, 18.0), (26.0, 22.0), (31.0, 15.0)]) {
-    final sway = math.sin(t * 2.2 + x) * 4;
-    canvas.drawPath(
-      Path()
-        ..moveTo(x, 34)
-        ..quadraticBezierTo(x + sway, 34 - h * .5, x + sway * 1.5, 34 - h),
-      _line(OpeningColors.green, 2.2),
-    );
-  }
-  // The crab, sidling.
-  final cx = math.sin(t * 1.4) * 6;
-  canvas.save();
-  canvas.translate(cx, 36);
-  for (final s in const [-1.0, 1.0]) {
-    for (var k = 0; k < 3; k++) {
-      canvas.drawLine(Offset(s * 4, 1), Offset(s * (9 + k * 1.5), 4 + k * 1.5), _line(OpeningColors.camote, 1.1));
-    }
-    canvas.drawLine(Offset(s * 5, -2), Offset(s * 9, -7), _line(OpeningColors.camote, 1.4));
-    canvas.drawCircle(Offset(s * 10, -9), 2.8, _fill(OpeningColors.fishBack));
-  }
-  canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 15, height: 9), _fill(OpeningColors.fishBack));
-  canvas.drawOval(Rect.fromCenter(center: const Offset(-2, -2), width: 7, height: 3), _fill(OpeningColors.fishFin, .7));
-  for (final s in const [-1.0, 1.0]) {
-    canvas.drawCircle(Offset(s * 2.5, -5.5), 1.2, _fill(OpeningColors.shade));
-  }
-  canvas.restore();
-  // Fish, going by in both directions.
-  for (final (y, speed, len, phase) in const [(-22.0, 34.0, 22.0, 0.0), (-2.0, -26.0, 17.0, 40.0), (12.0, 40.0, 13.0, 70.0)]) {
-    final span = 2 * d + 30;
-    final x = ((phase + t * speed) % span + span) % span - d - 15;
-    canvas.save();
-    canvas.translate(x, y + math.sin(t * 3 + phase) * 1.5);
-    if (speed < 0) canvas.scale(-1, 1);
-    _fish(canvas, len, t);
-    canvas.restore();
-  }
-  // Bubbles.
-  for (var k = 0; k < 6; k++) {
-    final p = (t * .5 + k / 6) % 1;
-    canvas.drawCircle(Offset(-10 + k * 5 + math.sin(p * 9 + k) * 2, _lerp(30, -d, p)), 1 + k % 2 * .6, _line(OpeningColors.cloud, .7, .7 * (1 - p)));
-  }
-}
-
-/// A fish, facing right, [len] long.
-void _fish(Canvas canvas, double len, double t) {
-  final L = len;
-  canvas.save();
-  canvas.translate(-L * .34, 0);
-  canvas.rotate(math.sin(t * 14) * .18);
-  canvas.drawPath(
-    Path()
-      ..moveTo(0, 0)
-      ..lineTo(-L * .26, -L * .2)
-      ..quadraticBezierTo(-L * .17, 0, -L * .26, L * .2)
-      ..close(),
-    _fill(OpeningColors.fishFin),
-  );
-  canvas.restore();
-  final body = Path()
-    ..moveTo(L * .5, 0)
-    ..cubicTo(L * .36, -L * .22, -L * .2, -L * .22, -L * .38, 0)
-    ..cubicTo(-L * .2, L * .18, L * .36, L * .18, L * .5, 0)
-    ..close();
-  canvas.drawPath(
-    body,
-    Paint()..shader = ui.Gradient.linear(Offset(0, -L * .18), Offset(0, L * .15), const [OpeningColors.fishBack, OpeningColors.camoteShine, OpeningColors.cloud], const [0, .5, 1]),
-  );
-  canvas.drawCircle(Offset(L * .36, -L * .04), L * .045, _fill(OpeningColors.shade));
-}
-
-/// Root crops: gabi leaves above the soil, camote and cassava below it.
-void _roots(Canvas canvas, double d, double t) {
-  _sky(canvas, d, const [OpeningColors.goldLight, OpeningColors.sand], const [0, 1], -6);
-  // The soil, in section.
-  canvas.drawRect(
-    Rect.fromLTRB(-d, -6, d, d),
-    Paint()..shader = ui.Gradient.linear(const Offset(0, -6), Offset(0, d), const [OpeningColors.soilLight, OpeningColors.soilDark]),
-  );
-  for (var k = 0; k < 14; k++) {
-    final x = -d + (k * 37 % 100) / 100 * 2 * d, y = 4 + (k * 53 % 100) / 100 * (d - 4);
-    canvas.drawCircle(Offset(x, y), .9, _fill(OpeningColors.sand, .25));
-  }
-  final grow = _oC(_seg(t, 1.9, 2.5));
-  // Cassava: long roots fanning down.
-  for (final (ang, len) in const [(1.25, 34.0), (1.75, 30.0), (2.1, 24.0)]) {
-    final end = Offset(-14 + math.cos(ang) * len * grow, -4 + math.sin(ang) * len * grow);
-    canvas.drawLine(const Offset(-14, -4), end, _line(OpeningColors.trunkLight, 4.5 * grow + .5));
-  }
-  // Camote: red tubers swelling.
-  for (final (x, y, w, a) in const [(14.0, 10.0, 22.0, .4), (22.0, 26.0, 18.0, -.3), (4.0, 24.0, 15.0, .9)]) {
-    canvas.save();
-    canvas.translate(x, y);
-    canvas.rotate(a);
-    final r = Rect.fromCenter(center: Offset.zero, width: w * grow, height: w * .55 * grow);
-    if (!r.isEmpty) {
-      canvas.drawOval(r, Paint()..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, const [OpeningColors.camoteShine, OpeningColors.camote], const [0, .6]));
-    }
-    canvas.restore();
-  }
-  canvas.drawLine(const Offset(14, -6), const Offset(14, 4), _line(OpeningColors.leafDark, 1.2));
-  // Gabi leaves above.
-  for (final (base, tip, rot, k) in const [
-    (Offset(-14, -6), Offset(-26, -34), -.6, .55),
-    (Offset(-14, -6), Offset(-6, -46), .1, .65),
-    (Offset(14, -6), Offset(24, -36), .55, .55),
-  ]) {
-    canvas.drawLine(base, tip, _line(OpeningColors.leafLight, 1.6));
-    canvas.save();
-    canvas.translate(tip.dx, tip.dy);
-    canvas.rotate(rot + math.sin(t * 2.4 + tip.dx) * .06);
-    canvas.scale(k);
-    final leaf = Path()
-      ..moveTo(0, -4)
-      ..cubicTo(-10, -16, -32, -8, -27, 10)
-      ..cubicTo(-22, 26, -6, 36, 0, 46)
-      ..cubicTo(6, 36, 22, 26, 27, 10)
-      ..cubicTo(32, -8, 10, -16, 0, -4)
-      ..close();
-    canvas.drawPath(leaf, Paint()..shader = ui.Gradient.linear(const Offset(-20, -8), const Offset(20, 40), const [OpeningColors.leafLight, OpeningColors.leafDark]));
-    for (final end in const [Offset(0, 40), Offset(-20, 20), Offset(20, 20)]) {
-      canvas.drawLine(const Offset(0, 2), end, _line(OpeningColors.leafEdge, 1, .55));
-    }
-    canvas.restore();
-  }
-}
-
-/// Copra and abaca: a coconut palm, halved nuts drying, an abaca plant.
-void _copra(Canvas canvas, double d, double t) {
-  _sky(canvas, d, const [OpeningColors.goldLight, OpeningColors.blue], const [0, 1], d);
-  // The ground.
-  canvas.drawRect(Rect.fromLTRB(-d, 26, d, d), _fill(OpeningColors.soilLight));
-  // The palm: a ringed trunk curving up, a crown of fronds, its nuts.
-  const a = Offset(-8, 30), c = Offset(-4, 2), top = Offset(-16, -22);
-  final trunk = Path()
-    ..moveTo(a.dx, a.dy)
-    ..quadraticBezierTo(c.dx, c.dy, top.dx, top.dy);
-  canvas.drawPath(trunk, _line(OpeningColors.trunkDark, 5.5));
-  canvas.drawPath(trunk, _line(OpeningColors.trunkLight, 3.5));
-  final sway = math.sin(t * 2) * .06;
-  for (final ang in const [-2.9, -2.3, -1.7, -1.05, -.45, .15]) {
-    final a2 = ang + sway;
-    final end = top + Offset(math.cos(a2), math.sin(a2) * .7 + .35) * 24;
-    final mid = top + Offset(math.cos(a2), math.sin(a2) * .7) * 13 + const Offset(0, -4);
-    final frond = Path()
-      ..moveTo(top.dx, top.dy)
-      ..quadraticBezierTo(mid.dx, mid.dy, end.dx, end.dy);
-    canvas.drawPath(frond, _line(OpeningColors.green, 3.2));
-    canvas.drawPath(frond, _line(OpeningColors.leafLight, 1.2));
-  }
-  for (final o in const [Offset(-3, 4), Offset(3, 6), Offset(0, 10)]) {
-    canvas.drawCircle(top + o, 3.6, _fill(OpeningColors.nutGreen));
-  }
-  // Abaca: a pale stem and long paddle leaves.
-  canvas.drawLine(const Offset(22, 30), const Offset(23, -4), _line(OpeningColors.abacaStemTop, 5));
-  for (final (end, ctrl) in const [(Offset(40, -20), Offset(36, -2)), (Offset(8, -26), Offset(13, -6)), (Offset(28, -34), Offset(25, -18))]) {
-    final leaf = Path()
-      ..moveTo(23, -4)
-      ..quadraticBezierTo(ctrl.dx, ctrl.dy, end.dx, end.dy);
-    canvas.drawPath(leaf, _line(OpeningColors.green, 7));
-    canvas.drawPath(leaf, _line(OpeningColors.abacaFibre, .8, .7));
-  }
-  // Copra: halved nuts drying, white meat in brown shells.
-  for (final x in const [-11.0, 1.0, 13.0]) {
-    canvas.drawOval(Rect.fromCenter(center: Offset(x, 37), width: 11, height: 7), _fill(OpeningColors.nutBrown));
-    canvas.drawOval(Rect.fromCenter(center: Offset(x, 36.3), width: 8, height: 4.2), _fill(OpeningColors.cloud));
-  }
+  bool shouldRepaint(_FilmPainter old) => old.t != t;
 }
 
 // ---------------------------------------------------------------------------
-// Over the seal: its sweep of light and its rings, and the gold flare.
+// Over the seal: its sweep of light and ripple rings, and the gold flare.
 
 class _LightPainter extends CustomPainter {
   _LightPainter(this.t);
@@ -828,6 +938,11 @@ class _LightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final seal = _SealGeom.at(t);
+    final k = _zoom(t);
+    canvas.save();
+    canvas.translate(_cx, _cy);
+    canvas.scale(k);
+    canvas.translate(-_cx, -_cy);
     final centre = Offset(_cx, seal.y);
     final r = seal.r;
 
@@ -843,18 +958,18 @@ class _LightPainter extends CustomPainter {
           ..shader = ui.Gradient.linear(
             Offset(_cx + bx - 40, seal.y - 20),
             Offset(_cx + bx + 40, seal.y + 20),
-            [OpeningColors.cloud.withValues(alpha: 0), OpeningColors.cloud.withValues(alpha: .5), OpeningColors.cloud.withValues(alpha: 0)],
+            [_cloud(0), _cloud(.5), _cloud(0)],
             const [0, .5, 1],
           ),
       );
       canvas.restore();
     }
 
-    for (final (start, light) in const [(3.0, false), (3.16, true), (4.05, false)]) {
+    for (final (start, blue) in const [(3.0, false), (3.16, true), (4.05, false)]) {
       final p = _seg(t, start, start + 1.0);
       if (p <= 0 || p >= 1) continue;
       final late = start > 4;
-      final color = light ? OpeningColors.goldLight : OpeningColors.cloud;
+      final color = blue ? OpeningColors.blue : OpeningColors.cloud;
       canvas.drawCircle(
         centre,
         r * (late ? 1 : seal.rr) + 70 * _oC(p),
@@ -864,12 +979,13 @@ class _LightPainter extends CustomPainter {
           ..color = color.withValues(alpha: (1 - p) * (late ? .3 : .5)),
       );
     }
+    canvas.restore();
 
     final p = _seg(t, 3.75, 4.35);
     if (p > 0 && p < 1) {
       final a = math.sin(math.pi * p);
       canvas.save();
-      canvas.translate(_cx, _flareY);
+      canvas.translate(_cx, 481);
       canvas.scale(_oC(p) * 180, 7);
       canvas.drawCircle(
         Offset.zero,
@@ -890,10 +1006,9 @@ class _LightPainter extends CustomPainter {
   bool shouldRepaint(_LightPainter old) => old.t != t;
 }
 
-/// The seal opens from its centre: a circle, faintly wavering at its edge,
-/// growing to full size.
-class _RevealClipper extends CustomClipper<Path> {
-  _RevealClipper(this.rr, this.t);
+/// The seal opens as a ripple: a wavering circle growing to its full size.
+class _RippleClipper extends CustomClipper<Path> {
+  _RippleClipper(this.rr, this.t);
 
   final double rr, t;
 
@@ -904,7 +1019,7 @@ class _RevealClipper extends CustomClipper<Path> {
     final path = Path();
     for (var a = 0; a <= 72; a++) {
       final th = a / 72 * math.pi * 2;
-      final rad = r * 1.02 * rr * (1 + .05 * (1 - rr) * math.sin(th * 8 + t * 9));
+      final rad = r * 1.02 * rr * (1 + .05 * (1 - rr) * math.sin(th * 7 + t * 9));
       final p = c + Offset(math.cos(th), math.sin(th)) * rad;
       a == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
@@ -912,5 +1027,5 @@ class _RevealClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(_RevealClipper old) => old.rr != rr || old.t != t;
+  bool shouldReclip(_RippleClipper old) => old.rr != rr || old.t != t;
 }

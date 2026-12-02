@@ -68,10 +68,10 @@ enum FeatureMotion { bob, swing, wobble, pulse }
 /// The three scenes, as the owner's design sets them ("Castilla Onboarding
 /// Prototype", 2026-10-12).
 ///
-/// **Copy language.** Filipino headline, English supporting line. That is the
-/// split the app already uses — its home hero greets in Filipino ("Magandang
-/// araw") over an English interface — and it is the split the municipality's
-/// own campaign artwork uses.
+/// **Copy language.** English throughout (owner, 2026-12-02), headline and
+/// supporting line alike; the Filipino headlines they replace were "Ang
+/// Castilla, nasa iyong kamay.", "Mag-request. Hindi na pumila." and "Laging
+/// alam. Laging handa."
 ///
 /// Page two used to carry a line of its own, "Dokyu and Tulong are available
 /// to verified residents."; the design has none, and Dokyu and Tulong still
@@ -79,7 +79,7 @@ enum FeatureMotion { bob, swing, wobble, pulse }
 final onboardingScenes = <OnboardingSceneSpec>[
   OnboardingSceneSpec(
     id: 'scene_bayan',
-    headline: 'Ang Castilla,\nnasa iyong kamay.',
+    headline: 'Castilla,\nright in your hands.',
     subtext:
         'Municipal services, local news, and your resident account — all in one app.',
     backgroundAsset: 'assets/images/welcome/page_1_bg.jpg',
@@ -92,7 +92,7 @@ final onboardingScenes = <OnboardingSceneSpec>[
   ),
   OnboardingSceneSpec(
     id: 'scene_serbisyo',
-    headline: 'Mag-request.\nHindi na pumila.',
+    headline: 'Request online.\nSkip the long lines.',
     subtext:
         'Send Dokyu and Tulong requests, upload your requirements, and follow every update from your phone.',
     // AI-generated for Castilla (Figma AI, 2026-12-02; no real person), in place
@@ -108,7 +108,7 @@ final onboardingScenes = <OnboardingSceneSpec>[
   ),
   OnboardingSceneSpec(
     id: 'scene_handa',
-    headline: 'Laging alam.\nLaging handa.',
+    headline: 'Always informed.\nAlways prepared.',
     subtext:
         'Official news and events, emergency hotlines, evacuation centers, and incident reporting — ready when you need them.',
     backgroundAsset: 'assets/images/welcome/page_3_bg.jpg',
@@ -123,7 +123,7 @@ final onboardingScenes = <OnboardingSceneSpec>[
 ];
 
 /// Shown beside the seal on every scene, on two lines in the design.
-const onboardingBrandName = 'Bayan ng Castilla';
+const onboardingBrandName = 'Municipality of Castilla';
 
 /// `rectangle_cityhall.jpg` is deliberately unused here. It used to be a
 /// different LGU's hall (inherited from the app this one was copied from);

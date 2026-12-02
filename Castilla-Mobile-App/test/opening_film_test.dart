@@ -19,7 +19,7 @@ void _viewport(WidgetTester tester, Size size) {
 
 void main() {
   // One frame per scene of the storyboard, and its edges.
-  const moments = [0.0, 0.3, 0.6, 0.9, 1.2, 1.6, 2.0, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.4, 4.8, 5.0, 5.4];
+  const moments = [0.0, 0.3, 0.6, 0.9, 1.2, 1.6, 2.0, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.4, 4.8, 5.0, 5.4, 5.8, 6.4, 7.0];
 
   for (final size in const [Size(390, 844), Size(320, 568), Size(844, 390)]) {
     testWidgets('every scene draws without an error at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {

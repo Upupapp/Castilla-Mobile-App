@@ -22,7 +22,7 @@ const headlineMaxTextScale = 1.4;
 const wordmarkMaxTextScale = 1.5;
 
 /// The wordmark beside the seal, on one line (owner, 2026-12-02).
-const onboardingBrandLines = 'Bayan ng Castilla';
+const onboardingBrandLines = 'Municipality of Castilla';
 
 /// The three welcome screens, shown after the every-launch [SplashScreen]
 /// whenever no one is signed in.

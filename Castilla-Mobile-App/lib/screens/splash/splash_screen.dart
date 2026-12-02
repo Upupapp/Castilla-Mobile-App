@@ -15,13 +15,12 @@ import 'opening_film.dart';
 /// once per phone, and never again after the first launch), and straight to
 /// [AuthGate] when someone is.
 ///
-/// It plays the [OpeningFilm] (Castilla's own, "Habi", 2026-12-02): five
-/// seconds in which abaca strips weave a banig, windows open on Malawmawan
-/// Island, the springs, the seafood, the root crops and the copra and abaca,
-/// and the weave parts for the seal, the name and the tagline; then it holds
-/// the last frame for a moment. A tap anywhere skips to that last frame. Under reduce motion the last frame shows at once,
-/// briefly. The Android launch window is the same navy, so the hand-off from
-/// the system to this screen does not jump.
+/// It plays the [OpeningFilm] ("Takipsilim", 2026-12-02): six and a half
+/// seconds of Sorsogon Bay at sunset, from a drop of spring water to the seal,
+/// the name and the tagline, the camera pulling back; then holds the last
+/// frame a moment. A tap anywhere skips to that last frame. Under reduce
+/// motion the last frame shows at once, briefly. The Android launch window is
+/// Castilla Deep, so the hand-off from the system to this screen does not jump.
 ///
 /// One [AnimationController] carries the whole film, its hold included, and
 /// the film reads its time from it. A raw `Timer` for the hold would not be
@@ -33,7 +32,7 @@ class SplashScreen extends StatefulWidget {
 
   /// The film, then the last frame held.
   static const filmSeconds = OpeningFilm.end;
-  static const holdSeconds = 0.5;
+  static const holdSeconds = 0.2;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
