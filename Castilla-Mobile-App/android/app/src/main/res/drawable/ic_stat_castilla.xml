@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status-bar icon for push notifications: the Castilla municipal seal
+     as a silhouette - its rope ring with the two stars on the lettered band,
+     the inner circle, and inside it the mountains and the dolphin leaping
+     over the waves. Android draws small icons from their shape alone (white
+     on transparent, tinted), so the seal's colours and lettering cannot show
+     at this size; this is the shape that still reads as the seal. The
+     full-colour seal is the in-app banner's. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer ring -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,0.75A11.25,11.25 0,1 1,11.99,0.75ZM12,2.35A9.65,9.65 0,1 0,12.01,2.35Z" />
+    <!-- The two stars on the lettered band, either side of SORSOGON -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5.99,17.16L6.20,17.72L6.80,17.75L6.33,18.12L6.49,18.70L5.99,18.37L5.49,18.70L5.65,18.12L5.18,17.75L5.78,17.72ZM18.01,17.16L18.22,17.72L18.82,17.75L18.35,18.12L18.51,18.70L18.01,18.37L17.51,18.70L17.67,18.12L17.20,17.75L17.80,17.72Z" />
+    <!-- Inner circle -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,4.6A7.4,7.4 0,1 1,11.99,4.6ZM12,5.7A6.3,6.3 0,1 0,12.01,5.7Z" />
+    <!-- The mountains -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.9,10.2L10.55,7.75L11.35,8.75L12.45,7.2L14.7,10.2Z" />
+    <!-- The dolphin, leaping: body, dorsal fin and tail -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.55,14.6Q10.6,10.75 14.35,11.85L15.3,11.05L15.2,12.45L16.55,13.55L14.75,13.25Q11.75,12.05 9.45,14.95ZM11.55,11.3L12.35,10.35L12.75,11.15Z" />
+    <!-- The waves -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.7,15.75Q8.85,15.05 10.0,15.75T12.3,15.75T14.6,15.75T16.3,15.55V16.45Q15.45,16.05 14.6,16.6T12.3,16.6T10.0,16.6T7.95,16.65Z" />
+</vector>
