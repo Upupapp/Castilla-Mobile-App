@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/tr.dart';
 import '../../services/status_popup.dart';
-import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/status_popup_colors.dart';
 import 'clay.dart';
@@ -29,15 +28,11 @@ class SceneTiming {
   final double buttonAt;
   final double closeAt;
   final double total;
+  /// The scene's own height, the most the pop-up card gives it.
   final double stageHeight;
-  final double gap;
 
   /// The exceptions' reason card rises between the text and the buttons.
   final double? cardAt;
-
-  /// The column's side padding: the app's section stop (the design had
-  /// 26px and 24px).
-  final double side;
 
   /// A loop that keeps running after the clock ends (`infinite`), as one
   /// period in ms: the flag waving, the sticky note fluttering. The scene
@@ -50,9 +45,7 @@ class SceneTiming {
     required this.closeAt,
     required this.total,
     this.stageHeight = 320,
-    this.gap = AppSpacing.xxl,
     this.cardAt,
-    this.side = AppSpacing.xxl,
     this.loopPeriod,
   });
 
@@ -78,7 +71,6 @@ class SceneTiming {
       closeAt: 3250,
       total: 3650,
       stageHeight: 400,
-      gap: AppSpacing.lg,
     ),
     // zRise 2.05s / 2.2s, zFade 2.5s.
     StatusPopupKind.released => const SceneTiming(
@@ -95,8 +87,6 @@ class SceneTiming {
       closeAt: 2400,
       total: 2700,
       stageHeight: 250,
-      gap: AppSpacing.lg,
-
       loopPeriod: 1100,
     ),
     // jRise 1.85s / 2s / 2.15s, jFade 2.2s. jFlutter 2.6s infinite.
@@ -108,8 +98,6 @@ class SceneTiming {
       closeAt: 2200,
       total: 2530,
       stageHeight: 230,
-      gap: AppSpacing.lg,
-
       loopPeriod: 2600,
     ),
   };

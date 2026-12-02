@@ -141,9 +141,9 @@ void main() {
   });
 
   testWidgets('on a 320pt phone the onboarding wordmark shows the whole name', (tester) async {
-    // The real faces: the test font is far wider than Lora.
+    // The real face: the test font is far wider than Inter.
     await tester.runAsync(() async {
-      for (final (family, path) in [('Lora', 'assets/fonts/Lora.ttf'), ('Inter', 'assets/fonts/Inter.ttf')]) {
+      for (final (family, path) in [('Inter', 'assets/fonts/Inter.ttf')]) {
         await (FontLoader(family)..addFont(Future.value(ByteData.view(File(path).readAsBytesSync().buffer)))).load();
       }
     });

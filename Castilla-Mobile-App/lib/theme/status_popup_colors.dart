@@ -7,10 +7,12 @@ import 'app_colors.dart';
 ///
 /// Three rules keep them one system with the rest of the app:
 ///
-/// 1. **The chrome is the app's own.** The scrim is navy950, as the app's
-///    pop-ups dim (OccasionGreetingPopup); the main button is the app's gold
-///    action (GoldActionButton, AppButton.primary: gold300 → gold500, navy
-///    type, a navy950 drop shadow).
+/// 1. **The chrome is the app's own** (the 2026-12 redesign, owner
+///    2026-12-03). The page dims in navy950, as every pop-up does; the scene
+///    sits on the pop-up card's Castilla Deep band (lib/widgets/popup_card.dart,
+///    the weave and the gold edge of Home's header); the words are Castilla
+///    Deep and slate on the white card; the main button is the app's primary
+///    one (Castilla Deep, white type, rounded 14).
 /// 2. **One family of materials and light in every scene.** Paper and
 ///    tickets are Seal Gold's palest steps, folders Seal Gold, the
 ///    clay tools (magnifier, stamp, printer, punch, clipboard) Castilla Red and
@@ -32,31 +34,25 @@ class StatusPopupColors {
 
   // ---- Chrome: the app's own surfaces ----------------------------------------
 
-  /// navy950 at .66: the app's pop-up dim (OccasionGreetingPopup dims at
-  /// .55), a little deeper so the subtitle keeps 4.5:1 over a white page.
-  static const scrim = Color(0xA83D070C);
+  /// navy950 at .55: the app's pop-up dim (OccasionGreetingPopup's).
+  static const scrim = Color(0x8C3D070C);
 
-  /// navy950 at .68: the exceptions' scrim is a touch darker.
-  static const scrimException = Color(0xAD3D070C);
+  /// navy950 at .62: the exceptions' dim is a touch darker.
+  static const scrimException = Color(0x9E3D070C);
   static const white = AppColors.surface;
 
-  /// The line under the title: Blush on the scrim.
-  static const subtitle = AppColors.brand50;
-  static const closeFill = Color(0x29FFFFFF);
-  static const closeLight = Color(0x40FFFFFF);
-  static const closeDark = Color(0x33000000);
+  /// The card the words sit on.
+  static const card = AppColors.surface;
 
-  /// The main button: the app's gold action, navy type.
-  static const buttonTop = AppColors.gold300;
-  static const buttonMid = AppColors.gold400;
-  static const buttonBottom = AppColors.gold500;
-  static const buttonInk = AppColors.navy900;
+  /// The title: Castilla Deep on the white card.
+  static const title = AppColors.navy900;
 
-  /// gold700 at .35: the gold clay's inner shade.
-  static const goldShade = Color(0x598C6210);
+  /// The line under the title: slate-600 on the white card.
+  static const subtitle = AppColors.slate600;
 
-  /// navy950 at .35: GoldActionButton's drop shadow.
-  static const buttonShadow = Color(0x593D070C);
+  /// The main button: the app's primary, Castilla Deep with white type.
+  static const button = AppColors.navy900;
+  static const buttonInk = AppColors.surface;
 
   /// navy950 at .4: the deep inner shade of navy and blue clay.
   static const navyShade = Color(0x663D070C);
@@ -266,11 +262,12 @@ class StatusPopupColors {
 
   // ---- The reason card -------------------------------------------------------
 
-  /// Cream, as the paper. The heading is the status badge's own ink:
-  /// orange700 for a flag, rose700 for a rejection.
-  static const reasonTop = AppColors.surface;
-  static const reasonBottom = AppColors.gold50;
-  static const reasonShade = Color(0x33B8860F);
+  /// A Seal Gold panel inside the white card. The heading is the status
+  /// badge's own ink: orange700 for a flag, rose700 for a rejection.
+  static const reasonFill = AppColors.gold50;
+
+  /// The reason panel's hairline.
+  static const reasonEdge = AppColors.gold200;
   static const reasonHeadingFlag = AppColors.orange700;
   static const reasonHeadingRed = AppColors.rose700;
   static const reasonInk = AppColors.navy900;

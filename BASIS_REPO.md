@@ -79,9 +79,15 @@ working tree only. Pilar was itself copied from Esperanza Mobile (`Upupapp/Esper
   (`castilla_town_hall.jpg`), the unused `rectangle_cityhall.jpg`, and welcome page 1
   (`welcome/page_1_bg.jpg`, a closer crop). The preset's `photo.jpg` was **not** used: it is a
   watermarked stock skyline of another country's city, not Castilla.
-- **Welcome pages 2–3, the demo photos and the demo resident's portrait** are Pilar's
-  AI-generated ones (synthetic people, generic coastal Bicol scenes, no seal visible); see
+- **Welcome pages 2–3, every demo photo (Balita posts, events, banners) and the profile
+  pictures** were AI-generated for Castilla on 2026-12-03 (owner), replacing Pilar's:
+  rural and coastal Bicol scenes, synthetic people, no text, logos or seals. The three
+  seeded accounts now have portraits at their ages instead of initials avatars. See
   `assets/images/demo/README.md`.
+- **Pop-ups** (status, birthday, occasion greetings) use the redesign's card since
+  2026-12-03: a Castilla Deep band with the gold weave and edge holding the picture, the
+  words on white, the Castilla Deep primary button (`lib/widgets/popup_card.dart`).
+- **No serif** (owner, 2026-12-03): every heading is Inter; Lora is no longer bundled.
 - **Posters** (`Home_Banner.png`, the five tab promos, the five event posters) regenerated from
   the Castilla seal and palette (`tool/placeholder_posters/`). The three initials avatars are
   redrawn in Castilla Deep, and the demo documents (`assets/demo_files/`) regenerated with

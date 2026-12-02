@@ -350,23 +350,18 @@ void main() {
       }
     });
 
-    test('title and subtitle hold AA on the scrim, even over a white page', () {
-      for (final under in [page, white]) {
-        final dimmed = Color.alphaBlend(StatusPopupColors.scrim, under);
-        expect(_contrast(StatusPopupColors.white, dimmed), greaterThanOrEqualTo(4.5));
-        expect(_contrast(StatusPopupColors.subtitle, dimmed), greaterThanOrEqualTo(4.5));
-      }
+    test('title and subtitle hold AA on the white card', () {
+      expect(StatusPopupColors.card, white);
+      expect(_contrast(StatusPopupColors.title, StatusPopupColors.card), greaterThanOrEqualTo(4.5));
+      expect(_contrast(StatusPopupColors.subtitle, StatusPopupColors.card), greaterThanOrEqualTo(4.5));
+      // The dim still reads as a dim over the app's own page.
+      expect(_contrast(Color.alphaBlend(StatusPopupColors.scrim, page), page), greaterThanOrEqualTo(3));
     });
 
-    test('the main button is the app\'s gold action, its navy label AA at every stop', () {
-      // AppButton.primary / GoldActionButton: gold300 -> gold500, navy type.
-      expect(
-        [StatusPopupColors.buttonTop, StatusPopupColors.buttonMid, StatusPopupColors.buttonBottom],
-        [AppColors.gold300, AppColors.gold400, AppColors.gold500],
-      );
-      for (final stop in [StatusPopupColors.buttonTop, StatusPopupColors.buttonMid, StatusPopupColors.buttonBottom]) {
-        expect(_contrast(StatusPopupColors.buttonInk, stop), greaterThanOrEqualTo(4.5));
-      }
+    test('the main button is the app\'s primary: Castilla Deep, its white label AA', () {
+      // AppButton.primary since the 2026-12 redesign.
+      expect(StatusPopupColors.button, AppColors.navy900);
+      expect(_contrast(StatusPopupColors.buttonInk, StatusPopupColors.button), greaterThanOrEqualTo(4.5));
     });
 
     test('each scene\'s accent is its status badge\'s colour family', () {
@@ -389,7 +384,7 @@ void main() {
 
     test('the reason card\'s headings and words are AA on its darker end', () {
       for (final ink in [StatusPopupColors.reasonHeadingFlag, StatusPopupColors.reasonHeadingRed, StatusPopupColors.reasonInk]) {
-        expect(_contrast(ink, StatusPopupColors.reasonBottom), greaterThanOrEqualTo(4.5));
+        expect(_contrast(ink, StatusPopupColors.reasonFill), greaterThanOrEqualTo(4.5));
       }
     });
 

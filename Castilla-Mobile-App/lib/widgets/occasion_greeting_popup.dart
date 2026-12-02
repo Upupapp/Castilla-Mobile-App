@@ -13,11 +13,10 @@ import '../services/message_language.dart';
 import '../services/notifications_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import '../theme/app_typography.dart';
 import 'birthday_popup.dart';
-
-import '../l10n/tr.dart';
+import 'popup_card.dart';
 import 'popup_gate.dart';
+
 /// An occasion pop-up from the LGU (2026-10-19; its own server feature since
 /// 2026-10-21) - a fiesta, a holiday, an LGU event, the resident's birthday -
 /// popping up when the resident opens the app, as an officer wrote,
@@ -129,121 +128,76 @@ class OccasionGreetingPopup extends StatelessWidget {
         label: greeting.title,
         child: Material(
           type: MaterialType.transparency,
-          child: Container(
+          child: PopupCard(
             width: width,
-            constraints: BoxConstraints(maxHeight: size.height * 0.86),
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.navy950.withValues(alpha: 0.35),
-                  blurRadius: 60,
-                  offset: const Offset(0, 24),
-                ),
-              ],
-            ),
+            maxHeight: size.height * 0.86,
             child: Stack(
               children: [
                 SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (image != null)
-                        // The officer's picture, whole: never cropped, at
-                        // most a little under half the screen.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxHeight: size.height * 0.45),
-                          child: ColoredBox(
-                            color: AppColors.gold50,
-                            child: appImage(
-                              image,
-                              fit: BoxFit.contain,
-                              semanticLabel: greeting.imageAlt,
-                              errorBuilder: (_, _, _) => const SizedBox(height: AppSpacing.xxxl),
-                            ),
-                          ),
-                        )
-                      else
-                        Container(
-                          height: 96,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            gradient: RadialGradient(
-                              radius: 1.2,
-                              colors: [AppColors.gold100, AppColors.gold50, AppColors.surface],
-                              stops: [0, 0.5, 1],
-                            ),
-                          ),
-                          child: const ExcludeSemantics(
-                            child: Icon(Icons.celebration_rounded, size: 44, color: AppColors.gold600),
-                          ),
-                        ),
+                      // The officer's picture, whole (never cropped, at most a
+                      // little under half the screen), or a celebration mark,
+                      // on the Castilla Deep band.
+                      PopupBand(
+                        padding: image != null
+                            ? const EdgeInsets.fromLTRB(AppSpacing.lg, 60, AppSpacing.lg, AppSpacing.lg)
+                            : const EdgeInsets.fromLTRB(AppSpacing.lg, 28, AppSpacing.lg, 22),
+                        child: image != null
+                            ? ConstrainedBox(
+                                constraints: BoxConstraints(maxHeight: size.height * 0.4),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
+                                  child: appImage(
+                                    image,
+                                    fit: BoxFit.contain,
+                                    semanticLabel: greeting.imageAlt,
+                                    errorBuilder: (_, _, _) => const SizedBox(height: AppSpacing.xxxl),
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: ExcludeSemantics(
+                                  child: Container(
+                                    width: 72,
+                                    height: 72,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.gold300.withValues(alpha: 0.16),
+                                      border: Border.all(color: AppColors.gold300.withValues(alpha: 0.45), width: 1.5),
+                                    ),
+                                    child: const Icon(Icons.celebration_rounded, size: 36, color: AppColors.gold300),
+                                  ),
+                                ),
+                              ),
+                      ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(22, AppSpacing.lg, 22, 22),
+                        padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              [filipino ? 'PAGBATI' : 'GREETING', ?occasion?.toUpperCase()].join(' · '),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: AppTextSize.label,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1,
-                                color: AppColors.gold700,
-                              ),
-                            ),
+                            PopupEyebrow([filipino ? 'PAGBATI' : 'GREETING', ?occasion?.toUpperCase()].join(' · ')),
                             const SizedBox(height: 6),
-                            Text(
-                              greeting.title,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: AppTextSize.section,
-                                height: 1.25,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.navy900,
-                              ),
-                            ),
+                            Text(greeting.title, textAlign: TextAlign.center, style: popupTitleStyle),
                             if (greeting.message.trim().isNotEmpty) ...[
                               const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                greeting.message.trim(),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: AppTextSize.body,
-                                  height: 1.5,
-                                  color: AppColors.slate600,
-                                ),
-                              ),
+                              Text(greeting.message.trim(), textAlign: TextAlign.center, style: popupMessageStyle),
                             ],
-                            const SizedBox(height: 18),
+                            const SizedBox(height: AppSpacing.xl),
                             if (hasLink || hasPost)
-                              _PrimaryButton(
+                              PopupPrimaryButton(
                                 label:
                                     greeting.buttonLabel ??
                                     (hasLink ? (filipino ? 'Buksan' : 'Open') : 'Tingnan sa Balita'),
                                 onPressed: () => hasLink ? _openLink(context) : _openPost(context),
                               ),
                             if (hasLink && hasPost)
-                              TextButton(
-                                onPressed: () => _openPost(context),
-                                style: TextButton.styleFrom(
-                                  minimumSize: const Size(0, AppSizes.minTouchTarget),
-                                  foregroundColor: AppColors.brand600,
-                                ),
-                                child: const Text('Tingnan sa Balita'),
-                              ),
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(0, AppSizes.minTouchTarget),
-                                foregroundColor: AppColors.slate600,
-                                textStyle: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w600),
-                              ),
-                              child: const Text('Salamat!'),
-                            ),
+                              PopupTextButton(label: 'Tingnan sa Balita', onPressed: () => _openPost(context)),
+                            if (hasLink || hasPost)
+                              PopupTextButton(label: 'Salamat!', muted: true, onPressed: () => Navigator.of(context).pop())
+                            else
+                              PopupPrimaryButton(label: 'Salamat!', onPressed: () => Navigator.of(context).pop()),
                             if (greeting.dismissible)
                               DontShowAgainButton(onPressed: () => _dontShowAgain(context, greeting)),
                           ],
@@ -255,65 +209,9 @@ class OccasionGreetingPopup extends StatelessWidget {
                 Positioned(
                   top: AppSpacing.sm,
                   right: AppSpacing.sm,
-                  child: Material(
-                    color: AppColors.surface.withValues(alpha: 0.85),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      tooltip: tr('Close'),
-                      constraints: const BoxConstraints.tightFor(
-                        width: AppSizes.minTouchTarget,
-                        height: AppSizes.minTouchTarget,
-                      ),
-                      icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.slate600),
-                    ),
-                  ),
+                  child: PopupCloseButton(onPressed: () => Navigator.of(context).pop()),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.full),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.gold300, AppColors.gold500],
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            child: SizedBox(
-              height: AppSizes.buttonHeightLg,
-              child: Center(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: AppTextSize.card,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy900,
-                  ),
-                ),
-              ),
             ),
           ),
         ),

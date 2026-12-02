@@ -41,7 +41,7 @@ name printed on one of the ID card images.
 | Email addresses | 5 | `@example.com` — reserved by RFC 2606, can never route |
 | Mobile numbers | 4 | `0918 000 90xx` |
 | Birthdates | 5 | invented, same age bands |
-| Profile photographs | 3 | generated initials avatars |
+| Profile photographs | 3 | generated initials avatars (AI-generated portraits since 2026-12-03, owner) |
 | Government-ID scans | 3 | generated specimen cards |
 | Code identifiers (`_cristyId`, `_pumpSignedInAsCristy`, …) | 22 | scenario-named (`_verifiedDemoId`, `_pumpSignedInAsVerifiedDemo`) |
 | Test filenames | 3 | scenario-named |

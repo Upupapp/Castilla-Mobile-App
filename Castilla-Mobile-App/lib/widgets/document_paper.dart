@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../utils/app_image.dart';
 import '../models/document_preview.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
 import '../utils/castilla_seal.dart';
 
 import '../l10n/tr.dart';
@@ -49,7 +50,8 @@ class DocumentPage extends StatelessWidget {
   static const width = 794.0;
   static const height = 1123.0;
 
-  // The website's text: Georgia (a serif where it is missing), slate-800.
+  // The website sets this text in Georgia; the app uses no serif (owner,
+  // 2026-12-03), so it is Inter, slate-800.
   static TextStyle t(
     double size, {
     Color color = AppColors.slate800,
@@ -58,8 +60,7 @@ class DocumentPage extends StatelessWidget {
     bool italic = false,
     double spacing = 0,
   }) => TextStyle(
-    fontFamily: 'serif',
-    fontFamilyFallback: const ['Georgia', 'Times New Roman'],
+    fontFamily: AppTypography.sans,
     fontSize: size,
     color: color,
     fontWeight: weight,

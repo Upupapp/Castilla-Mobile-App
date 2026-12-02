@@ -86,9 +86,10 @@ Mobile keeps them identical to the web, so fix them together (web `badge.blade.p
 
 ## 3. Typography
 
-**Fonts:** **Inter** for everything (`AppTypography.sans`). **Lora** (`AppTypography.display`)
-only for official-document titles and the wordmark: it's the "this is a government document"
-voice, so keep it rare. Both are bundled; never fetch fonts at runtime.
+**Fonts:** **Inter** for everything (`AppTypography.sans`), headings and document titles
+included. **No serif** (owner, 2026-12-03): Lora is no longer bundled, and
+`AppTypography.display` is Inter, kept as a name for the display roles. Inter is bundled;
+never fetch fonts at runtime.
 
 ### 3.1 The scale
 
@@ -107,7 +108,7 @@ height, so paragraphs have the same rhythm on both platforms.
 | Label | `labelText` | 12 / 16 | 600, +0.02em | Field labels, badges, tabs, metadata | label 12 |
 | Eyebrow | `eyebrow` | 11 / 16 | 600, +0.08em, UPPERCASE | "RECENT REQUESTS" markers | eyebrow 12 |
 | Fine print | `fine` | 11 / 14 | 400 | Timestamps, legal footnotes, nav labels | — |
-| Document title | `documentHeading` | 20 / 28 Lora | 600 | Certificates, official document names | — |
+| Document title | `documentHeading` | 20 / 28 Inter | 600 | Certificates, official document names | — |
 
 ### 3.2 Rules
 
@@ -138,7 +139,7 @@ to the role:
 | `h3` (16) | `cardHeading` | `captionSmall*` (11.5) | `labelText` (12) |
 | `body`, `bodyMedium` (14) | `bodyText` | `overline` (11) | `eyebrow` |
 | `cardTitle`, `subsectionLabel` (13) | `helper` w600 | `micro` (10.5), any 9–10.5 | `fine` (11) |
-| `documentTitle` (Lora 18) | `documentHeading` | raw `fontSize: n` | nearest role |
+| `documentTitle` (Inter 18) | `documentHeading` | raw `fontSize: n` | nearest role |
 
 Every screen was migrated on 2026-09-28 and the half-point styles now render at whole points
 (12.5→13, 13.5→14, 11.5→12, 10.5→11). `_fontSizeCeiling` in

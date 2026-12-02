@@ -57,8 +57,8 @@ the birthday greeting opens first after sign-in, then the Municipality's welcome
 
 The banners, eleven Balita posts, every event (upcoming and past) and Juan's profile and Digital ID carry photos,
 bundled in `assets/images/demo/` and sent as `asset:` URLs (`utils/app_image.dart`). Their
-sources are listed in that folder's README: AI-generated, or an owner-supplied photo with
-no people in it.
+sources are listed in that folder's README: all AI-generated for Castilla, with no real
+person in them.
 
 In a build with a real backend, a gold **DEMO** ribbon shows in the corner of every screen
 while the demo is on (`main.dart`); a demo build (no `API_BASE_URL`) shows none. Every

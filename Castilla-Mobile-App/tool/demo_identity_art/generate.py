@@ -8,10 +8,11 @@ argued with — the previous images could only be trusted.
 
 Two deliberate choices:
 
-* **No synthetic faces.** A generated portrait is either derived from real people
-  or it is uncanny, and neither belongs in a municipal app's demo data. The
-  avatars are initials on the app's navy. A placeholder that looks like a
-  placeholder is more honest than a plausible stranger.
+* **The avatars are portraits now, made elsewhere.** FE 02 drew initials on the app's
+  navy here, on the view that a synthetic face is either derived from real people or
+  uncanny. On 2026-12-03 the owner asked for AI-generated portraits instead, each
+  drawn at the demo account's age (assets/images/demo/README.md). They are no longer
+  written by this script; pass --initials to go back to the placeholders.
 
 * **The ID cards are unmistakably not IDs.** Full-width diagonal watermark, an
   explicit "SPECIMEN" band, and a photo box that carries initials rather than a
@@ -23,6 +24,7 @@ Every value printed here is invented. See the retired-identity record kept
 outside this public repository.
 """
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -211,7 +213,8 @@ def main():
         raise SystemExit('run this from Castilla-Mobile-App/ — %s not found' % OUT)
     print('Generating demo identity art into %s/' % OUT)
     for name, av, idf, id_type, id_no, dob, addr, id_size in IDENTITIES:
-        avatar(name, os.path.join(OUT, av))
+        if '--initials' in sys.argv:
+            avatar(name, os.path.join(OUT, av))
         # The demo ID card images were retired on 2026-12-01 (unused, and they
         # carried the old app's addresses); only the avatars are made now.
         # id_card(name, id_type, id_no, dob, addr, os.path.join(OUT, idf), id_size)

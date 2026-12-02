@@ -554,8 +554,8 @@ class _Hero extends StatelessWidget {
                     'Magandang araw, ${account.firstName}',
                     // Wraps, never truncates: on a 390pt phone one line cut
                     // the greeting at "Magandang araw,…" and the name, the
-                    // whole point of it, never showed. Lora, the opening's
-                    // display face, since the 2026-12 refresh.
+                    // whole point of it, never showed. Inter, the display
+                    // role (no serif, owner 2026-12-03).
                     style: const TextStyle(
                       fontFamily: AppTypography.display,
                       color: AppColors.surface,
@@ -597,7 +597,7 @@ class _Hero extends StatelessWidget {
             const Expanded(
               child: Text(
                 'Castilla',
-                style: TextStyle(fontFamily: 'Lora', color: AppColors.surface, fontSize: AppTextSize.section, fontWeight: FontWeight.w600),
+                style: TextStyle(fontFamily: AppTypography.display, color: AppColors.surface, fontSize: AppTextSize.section, fontWeight: FontWeight.w600),
               ),
             ),
             _bell(),

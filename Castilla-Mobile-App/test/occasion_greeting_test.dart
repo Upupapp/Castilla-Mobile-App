@@ -19,6 +19,7 @@ import 'package:castilla_mobile/services/citizen_session_service.dart';
 import 'package:castilla_mobile/widgets/birthday_popup.dart';
 import 'package:castilla_mobile/widgets/home_welcome_banner.dart';
 import 'package:castilla_mobile/widgets/occasion_greeting_popup.dart';
+import 'package:castilla_mobile/widgets/popup_card.dart';
 
 import 'support/fake_api.dart';
 
@@ -235,7 +236,8 @@ void main() {
     expect(find.text('Salamat!'), findsOneWidget);
     // Every button is a full-size target.
     expect(tester.getSize(find.byTooltip('Close')).height, greaterThanOrEqualTo(44));
-    expect(tester.getSize(find.widgetWithText(TextButton, 'Salamat!')).height, greaterThanOrEqualTo(44));
+    // With nothing to open, thanks is the main button.
+    expect(tester.getSize(find.widgetWithText(PopupPrimaryButton, 'Salamat!')).height, greaterThanOrEqualTo(44));
   });
 
   testWidgets('a dismissible pop-up offers "Huwag nang ipakita", which puts it away on the server', (tester) async {

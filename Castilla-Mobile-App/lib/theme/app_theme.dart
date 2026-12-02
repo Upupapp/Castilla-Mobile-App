@@ -64,7 +64,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         surfaceTintColor: AppColors.clear,
-        // Screen titles in Lora (2026-12 redesign), the town's voice.
+        // Screen titles (2026-12 redesign): Inter, no serif (owner, 2026-12-03).
         titleTextStyle: AppTypography.screenTitle,
       ),
       // Sheets and dialogs: near-opaque frosted white, generous radius, a

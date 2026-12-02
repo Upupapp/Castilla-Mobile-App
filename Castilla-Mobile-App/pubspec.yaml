@@ -234,17 +234,13 @@ flutter:
   shaders:
     - shaders/opening_scene.frag
 
-  # Inter and Lora are bundled as variable fonts (single file, multiple
-  # weight entries), matching resources/css/app.css in the Web Admin, which
-  # pulls the same two families from Google Fonts (--font-sans / --font-display).
+  # Inter is bundled as a variable font (single file, multiple weight
+  # entries), as resources/css/app.css in the Web Admin pulls it from Google
+  # Fonts (--font-sans). The Web Admin's serif (Lora) is not used: no serif
+  # in the app (owner, 2026-12-03).
   fonts:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
         - asset: assets/fonts/Inter-Italic.ttf
-          style: italic
-    - family: Lora
-      fonts:
-        - asset: assets/fonts/Lora.ttf
-        - asset: assets/fonts/Lora-Italic.ttf
           style: italic

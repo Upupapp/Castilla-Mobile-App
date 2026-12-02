@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import '../../services/status_popup.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/status_popup_colors.dart';
+import '../popup_card.dart';
 import 'clay.dart';
 import 'status_popup_scenes.dart';
 
@@ -56,10 +58,11 @@ Future<StatusPopupAction> showStatusPopup(
   return result ?? StatusPopupAction.close;
 }
 
-/// The pop-up itself: scrim, scene, title, subtitle, button and Close, all
-/// on one clock that reproduces the design's keyframes. The exceptions
-/// (flagged, rejected) add a reason card. Under reduced motion it
-/// paints the final frame and nothing loops.
+/// The pop-up itself: the dimmed page, then one card (the app's pop-up card,
+/// lib/widgets/popup_card.dart) with the scene on its Castilla Deep band and
+/// the title, subtitle, button and Close, all on one clock that reproduces
+/// the design's keyframes. The exceptions (flagged, rejected) add a reason
+/// card. Under reduced motion it paints the final frame and nothing loops.
 class StatusPopupOverlay extends StatefulWidget {
   final StatusPopupContent content;
 
@@ -155,7 +158,6 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
   @override
   Widget build(BuildContext context) {
     final content = widget.content;
-    final padding = MediaQuery.paddingOf(context);
     return PopScope(
       canPop: true,
       child: Semantics(
@@ -182,22 +184,21 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
                 const [0, 1],
                 base: 1,
               );
+              final shown = _scrimAmount(fadeIn, ms);
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // The design's `background: rgba(<scrim>,.6); backdrop-filter:
-                  // blur(10px)`, fading in over 300ms.
+                  // The page underneath, dimmed and blurred, fading in over
+                  // 300ms with the card.
                   Positioned.fill(
                     child: ClipRect(
                       child: BackdropFilter(
                         filter: ui.ImageFilter.blur(
-                          sigmaX: 10 * _scrimAmount(fadeIn, ms),
-                          sigmaY: 10 * _scrimAmount(fadeIn, ms),
+                          sigmaX: 8 * shown,
+                          sigmaY: 8 * shown,
                         ),
                         child: ColoredBox(
-                          color: _scrim.withValues(
-                            alpha: _scrim.a * _scrimAmount(fadeIn, ms),
-                          ),
+                          color: _scrim.withValues(alpha: _scrim.a * shown),
                         ),
                       ),
                     ),
@@ -210,26 +211,21 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
                             constraints: BoxConstraints(
                               minHeight: box.maxHeight,
                             ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                _timing.side,
-                                AppSpacing.page + AppSpacing.sm,
-                                _timing.side,
-                                24,
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: fade(
+                                  shown,
+                                  Transform.scale(
+                                    scale: 0.96 + 0.04 * shown,
+                                    child: _card(content, ms, closeOpacity, box),
+                                  ),
+                                ),
                               ),
-                              child: _column(content, ms),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    top: padding.top + 8,
-                    right: 18,
-                    child: IgnorePointer(
-                      ignoring: closeOpacity <= 0,
-                      child: fade(closeOpacity, _CloseButton(onTap: _close)),
                     ),
                   ),
                 ],
@@ -248,7 +244,114 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
   double _scrimAmount(CssAnim a, double ms) =>
       anim(a, ms, const [0, 1], const [0, 1], base: 1);
 
-  Widget _column(StatusPopupContent content, double ms) {
+  /// The card: the clay scene on the Castilla Deep band, then the words, the
+  /// reason (exceptions) and the main button on white. Close sits on the
+  /// band's corner and fades in when the scene has played.
+  Widget _card(
+    StatusPopupContent content,
+    double ms,
+    double closeOpacity,
+    BoxConstraints box,
+  ) {
+    final width = math.min(360.0, box.maxWidth - 2 * AppSpacing.lg);
+    // The scene at its own size where there is room; on a short phone it
+    // shrinks so the words and the button still fit beside it.
+    final sceneHeight = math.min(
+      _timing.stageHeight,
+      math.max(150.0, box.maxHeight * 0.32),
+    );
+    return PopupCard(
+      width: width,
+      maxHeight: double.infinity,
+      child: Stack(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PopupBand(
+                // Room at the top for Close (and for the stamp raised over
+                // the paper), so nothing in the scene runs under it.
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSizes.minTouchTarget + AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: SizedBox(
+                  height: sceneHeight,
+                  child: _scene(content, ms),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: _words(content, ms),
+              ),
+            ],
+          ),
+          Positioned(
+            top: AppSpacing.sm,
+            right: AppSpacing.sm,
+            child: IgnorePointer(
+              ignoring: closeOpacity <= 0,
+              child: fade(
+                closeOpacity,
+                PopupCloseButton(
+                  buttonKey: const ValueKey('status-popup-close'),
+                  onPressed: () => _close(StatusPopupAction.close),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _scene(StatusPopupContent content, double ms) {
+    final floatT = _floats && !_loops ? _float.value : 0.0;
+    final sceneMs = _sceneMs(ms);
+    return ExcludeSemantics(
+      excluding: content.kind != StatusPopupKind.release,
+      child: _sceneSemantics(
+        content,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: switch (content.kind) {
+            StatusPopupKind.verification => VerificationScene(
+              ms: ms,
+              content: content,
+            ),
+            StatusPopupKind.approved => ApprovedScene(
+              ms: ms,
+              content: content,
+            ),
+            StatusPopupKind.release => ReleaseScene(
+              ms: ms,
+              content: content,
+              float: floatT,
+            ),
+            StatusPopupKind.released => ReleasedScene(
+              ms: ms,
+              content: content,
+            ),
+            StatusPopupKind.flagged => FlaggedScene(
+              ms: sceneMs,
+              content: content,
+              still: _still,
+            ),
+            StatusPopupKind.rejected => RejectedScene(
+              ms: sceneMs,
+              content: content,
+              still: _still,
+            ),
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _words(StatusPopupContent content, double ms) {
     final text = CssAnim(380, delay: _timing.textAt, curve: CssEase.easeOut);
     final button = CssAnim(
       380,
@@ -263,51 +366,11 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
       ),
     );
     final buttonShown = (button.progress(ms) ?? 1) > 0;
-    final floatT = _floats && !_loops ? _float.value : 0.0;
-    final sceneMs = _sceneMs(ms);
     final cardAt = _timing.cardAt;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(
-          excluding: content.kind != StatusPopupKind.release,
-          child: _sceneSemantics(
-            content,
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: switch (content.kind) {
-                StatusPopupKind.verification => VerificationScene(
-                  ms: ms,
-                  content: content,
-                ),
-                StatusPopupKind.approved => ApprovedScene(
-                  ms: ms,
-                  content: content,
-                ),
-                StatusPopupKind.release => ReleaseScene(
-                  ms: ms,
-                  content: content,
-                  float: floatT,
-                ),
-                StatusPopupKind.released => ReleasedScene(
-                  ms: ms,
-                  content: content,
-                ),
-                StatusPopupKind.flagged => FlaggedScene(
-                  ms: sceneMs,
-                  content: content,
-                  still: _still,
-                ),
-                StatusPopupKind.rejected => RejectedScene(
-                  ms: sceneMs,
-                  content: content,
-                  still: _still,
-                ),
-              },
-            ),
-          ),
-        ),
-        SizedBox(height: _timing.gap),
         rise(
           text,
           Column(
@@ -323,7 +386,7 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
                       (content.kind.isException
                               ? StatusPopupType.titleException
                               : StatusPopupType.title)
-                          .copyWith(color: StatusPopupColors.white),
+                          .copyWith(color: StatusPopupColors.title),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -341,24 +404,21 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
           ),
         ),
         if (cardAt != null && content.reasonHeading != null) ...[
-          SizedBox(height: _timing.gap),
+          const SizedBox(height: AppSpacing.lg),
           rise(
             CssAnim(380, delay: cardAt, curve: CssEase.easeOut),
             _ReasonCard(content: content),
           ),
         ],
-        SizedBox(height: _timing.gap),
+        const SizedBox(height: AppSpacing.xl),
         rise(
           button,
           IgnorePointer(
             ignoring: !buttonShown,
-            child: Column(
-              children: [
-                _ClayButton(
-                  label: content.buttonLabel,
-                  onTap: () => _close(_primaryAction),
-                ),
-              ],
+            child: PopupPrimaryButton(
+              key: const ValueKey('status-popup-button'),
+              label: content.buttonLabel,
+              onPressed: () => _close(_primaryAction),
             ),
           ),
         ),
@@ -385,6 +445,8 @@ class _StatusPopupOverlayState extends State<StatusPopupOverlay>
 }
 
 /// The exceptions' reason card: who flagged or decided it, and their words.
+/// A warm panel inside the white card: Seal Gold's palest step with a gold
+/// hairline, as the app's notes and callouts.
 class _ReasonCard extends StatelessWidget {
   final StatusPopupContent content;
   const _ReasonCard({required this.content});
@@ -396,18 +458,14 @@ class _ReasonCard extends StatelessWidget {
         : StatusPopupColors.reasonHeadingFlag;
     return Semantics(
       container: true,
-      child: ClayBox(
+      child: Container(
         key: const ValueKey('status-popup-reason'),
         width: double.infinity,
-        radius: AppRadius.lg,
-        gradient: const CssGradient.linear(170, [
-          StatusPopupColors.reasonTop,
-          StatusPopupColors.reasonBottom,
-        ]),
-        insets: const [
-          InsetShadow(3, 4, 6, StatusPopupColors.light90),
-          InsetShadow(-4, -5, 8, StatusPopupColors.reasonShade),
-        ],
+        decoration: BoxDecoration(
+          color: StatusPopupColors.reasonFill,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: StatusPopupColors.reasonEdge),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,89 +498,4 @@ class _ReasonCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The main button: the app's gold action (GoldActionButton, AppButton's
-/// primary) in clay: a gold pill, navy type, a navy drop shadow. 54px tall.
-class _ClayButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  const _ClayButton({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      key: const ValueKey('status-popup-button'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ClayBox(
-        height: 54,
-        width: double.infinity,
-        radius: AppRadius.full,
-        gradient: const CssGradient.linear(180, [
-          StatusPopupColors.buttonTop,
-          StatusPopupColors.buttonMid,
-          StatusPopupColors.buttonBottom,
-        ]),
-        insets: const [
-          InsetShadow(4, 5, 8, StatusPopupColors.light40),
-          InsetShadow(-5, -6, 10, StatusPopupColors.goldShade),
-        ],
-        shadows: [cssShadow(0, 4, 10, 0, StatusPopupColors.buttonShadow)],
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        // A long label (in Filipino especially) takes a second line rather
-        // than losing its end.
-        child: Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: StatusPopupType.button.copyWith(
-            color: StatusPopupColors.buttonInk,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// The round Close (X), 44px.
-class _CloseButton extends StatelessWidget {
-  final void Function(StatusPopupAction) onTap;
-  const _CloseButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: tr('Close'),
-    excludeSemantics: true,
-    onTap: () => onTap(StatusPopupAction.close),
-    child: GestureDetector(
-      key: const ValueKey('status-popup-close'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(StatusPopupAction.close),
-      child: const ClayBox(
-        width: 44,
-        height: 44,
-        oval: true,
-        color: StatusPopupColors.closeFill,
-        insets: [
-          InsetShadow(2, 3, 5, StatusPopupColors.closeLight),
-          InsetShadow(-3, -4, 6, StatusPopupColors.closeDark),
-        ],
-        alignment: Alignment.center,
-        child: StrokeGlyph(
-          Glyph.close,
-          size: 18,
-          stroke: 2.4,
-          color: StatusPopupColors.white,
-        ),
-      ),
-    ),
-  );
 }

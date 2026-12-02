@@ -542,8 +542,8 @@ String _codeFor(String key) {
 // DELETE /citizen/announcements/{id}/comments/{cid}
 
 /// A sample photo bundled with the app (assets/images/demo/), served as an
-/// `asset:` URL (lib/utils/app_image.dart). AI-generated or owner-supplied
-/// stock with no identifiable person: see assets/images/demo/README.md.
+/// `asset:` URL (lib/utils/app_image.dart). AI-generated for Castilla
+/// (Figma AI), with no real person: see assets/images/demo/README.md.
 class _Photo {
   const _Photo(this.file, this.width, this.height);
 

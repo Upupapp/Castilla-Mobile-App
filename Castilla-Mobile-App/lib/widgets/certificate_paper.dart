@@ -156,10 +156,9 @@ class CertificatePaper extends StatelessWidget {
   /// One `cqw`: a hundredth of the page's width.
   static const _u = width / 100;
 
-  static TextStyle _serif(double size, {Color color = AppColors.slate800, FontWeight weight = FontWeight.w400, bool italic = false, double height = 1.35, double spacing = 0}) =>
+  static TextStyle _paperText(double size, {Color color = AppColors.slate800, FontWeight weight = FontWeight.w400, bool italic = false, double height = 1.35, double spacing = 0}) =>
       TextStyle(
-        fontFamily: 'serif',
-        fontFamilyFallback: const ['Georgia', 'Times New Roman'],
+        fontFamily: AppTypography.sans,
         fontSize: size,
         color: color,
         fontWeight: weight,
@@ -173,7 +172,7 @@ class CertificatePaper extends StatelessWidget {
 
   /// The body with the holders' names in bold, as they are typed on paper.
   List<TextSpan> _bodySpans() {
-    final strong = _serif(_u * 1.75, color: AppColors.slate800, weight: FontWeight.w700, height: 1.6);
+    final strong = _paperText(_u * 1.75, color: AppColors.slate800, weight: FontWeight.w700, height: 1.6);
     if (sheet.holders.isEmpty) return [TextSpan(text: sheet.body)];
     final pattern = RegExp(sheet.holders.map(RegExp.escape).join('|'));
     final spans = <TextSpan>[];
@@ -284,11 +283,11 @@ class CertificatePaper extends StatelessWidget {
         Text(
           s.title.toUpperCase(),
           textAlign: TextAlign.center,
-          style: _serif(_u * 3.6, color: AppColors.navy600, weight: FontWeight.w700, height: 1.1, spacing: _u * 0.22),
+          style: _paperText(_u * 3.6, color: AppColors.navy600, weight: FontWeight.w700, height: 1.1, spacing: _u * 0.22),
         ),
         if (s.subtitle.isNotEmpty) ...[
           const SizedBox(height: _u * 0.6),
-          Text(s.subtitle, textAlign: TextAlign.center, style: _serif(_u * 1.45, color: AppColors.slate600, italic: true)),
+          Text(s.subtitle, textAlign: TextAlign.center, style: _paperText(_u * 1.45, color: AppColors.slate600, italic: true)),
         ],
         const SizedBox(height: _u * 2.4),
         ConstrainedBox(
@@ -296,7 +295,7 @@ class CertificatePaper extends StatelessWidget {
           child: Text.rich(
             TextSpan(children: _bodySpans()),
             textAlign: TextAlign.center,
-            style: _serif(_u * 1.55, height: 1.6),
+            style: _paperText(_u * 1.55, height: 1.6),
           ),
         ),
         if (s.given.isNotEmpty) ...[
@@ -304,7 +303,7 @@ class CertificatePaper extends StatelessWidget {
           Text(
             'Given this ${s.given} at the Municipality of Castilla, Sorsogon, Philippines.',
             textAlign: TextAlign.center,
-            style: _serif(_u * 1.3, color: AppColors.slate700),
+            style: _paperText(_u * 1.3, color: AppColors.slate700),
           ),
         ],
         const SizedBox(height: _u * 1.6),

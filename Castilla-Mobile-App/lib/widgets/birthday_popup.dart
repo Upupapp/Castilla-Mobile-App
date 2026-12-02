@@ -6,8 +6,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../utils/ambient_motion.dart';
+import 'popup_card.dart';
 
-import '../l10n/tr.dart';
 /// The birthday pop-up over Home, after the owner's design (canvas "Balita
 /// Birthday Theme", artboard "Birthday pop-up (login / after splash)",
 /// 2026-10-16): a cake with lit candles, confetti falling over the page, and
@@ -159,44 +159,25 @@ class _BirthdayPopupState extends State<BirthdayPopup> with TickerProviderStateM
             label: title,
             child: Material(
               type: MaterialType.transparency,
-              child: Container(
+              child: PopupCard(
                 width: width,
-                constraints: BoxConstraints(maxHeight: size.height * 0.86),
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.navy950.withValues(alpha: 0.35),
-                      blurRadius: 60,
-                      offset: const Offset(0, 24),
-                    ),
-                  ],
-                ),
+                maxHeight: size.height * 0.86,
                 child: Stack(
                   children: [
                     SingleChildScrollView(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // The cake (or the server's picture) on a warm
-                          // glow, with confetti around the cake.
-                          Container(
-                            width: double.infinity,
+                          // The cake (or the server's picture) on the
+                          // Castilla Deep band, a warm glow behind the cake
+                          // and confetti around it.
+                          PopupBand(
                             padding: EdgeInsets.fromLTRB(
                               AppSpacing.xl,
-                              26,
+                              30,
                               AppSpacing.xl,
-                              image == null ? 2 : AppSpacing.sm,
-                            ),
-                            decoration: const BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(0, 0.3),
-                                radius: 0.85,
-                                colors: [AppColors.gold100, AppColors.gold50, AppColors.surface],
-                                stops: [0, 0.45, 0.8],
-                              ),
+                              image == null ? 14 : AppSpacing.lg,
                             ),
                             child: Stack(
                               clipBehavior: Clip.none,
@@ -206,18 +187,30 @@ class _BirthdayPopupState extends State<BirthdayPopup> with TickerProviderStateM
                                   Positioned.fill(
                                     left: -AppSpacing.xl,
                                     right: -AppSpacing.xl,
-                                    top: -26,
+                                    top: -30,
                                     child: ExcludeSemantics(
-                                      child: AnimatedBuilder(
-                                        animation: Listenable.merge([_intro, _loop]),
-                                        builder: (context, _) => CustomPaint(
-                                          painter: _CardConfetti(
-                                            arrive: const Interval(
-                                              0.3,
-                                              1,
-                                              curve: Curves.easeOut,
-                                            ).transform(_intro.value),
-                                            seconds: _motionStarted ? seconds() : null,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: RadialGradient(
+                                            center: const Alignment(0, 0.25),
+                                            radius: 0.75,
+                                            colors: [
+                                              AppColors.gold300.withValues(alpha: 0.30),
+                                              AppColors.gold300.withValues(alpha: 0),
+                                            ],
+                                          ),
+                                        ),
+                                        child: AnimatedBuilder(
+                                          animation: Listenable.merge([_intro, _loop]),
+                                          builder: (context, _) => CustomPaint(
+                                            painter: _CardConfetti(
+                                              arrive: const Interval(
+                                                0.3,
+                                                1,
+                                                curve: Curves.easeOut,
+                                              ).transform(_intro.value),
+                                              seconds: _motionStarted ? seconds() : null,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -242,44 +235,17 @@ class _BirthdayPopupState extends State<BirthdayPopup> with TickerProviderStateM
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(22, AppSpacing.sm, 22, 22),
+                            padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Text(
-                                  'MALIGAYANG KAARAWAN',
-                                  textAlign: TextAlign.center,
-                                  semanticsLabel: 'Maligayang kaarawan',
-                                  style: TextStyle(
-                                    fontSize: AppTextSize.label,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1,
-                                    color: AppColors.gold700,
-                                  ),
-                                ),
+                                const PopupEyebrow('MALIGAYANG KAARAWAN', semanticsLabel: 'Maligayang kaarawan'),
                                 const SizedBox(height: 6),
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: AppTextSize.section,
-                                    height: 1.25,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy900,
-                                  ),
-                                ),
+                                Text(title, textAlign: TextAlign.center, style: popupTitleStyle),
                                 const SizedBox(height: AppSpacing.sm),
-                                Text(
-                                  message,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: AppTextSize.body,
-                                    height: 1.5,
-                                    color: AppColors.slate600,
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                                _SalamatButton(onPressed: _close),
+                                Text(message, textAlign: TextAlign.center, style: popupMessageStyle),
+                                const SizedBox(height: AppSpacing.xl),
+                                PopupPrimaryButton(label: 'Salamat!', onPressed: _close),
                                 if (widget.onDontShowAgain case final dontShowAgain?)
                                   DontShowAgainButton(onPressed: dontShowAgain),
                               ],
@@ -291,15 +257,7 @@ class _BirthdayPopupState extends State<BirthdayPopup> with TickerProviderStateM
                     Positioned(
                       top: AppSpacing.sm,
                       right: AppSpacing.sm,
-                      child: IconButton(
-                        onPressed: _close,
-                        tooltip: tr('Close'),
-                        constraints: const BoxConstraints.tightFor(
-                          width: AppSizes.minTouchTarget,
-                          height: AppSizes.minTouchTarget,
-                        ),
-                        icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.slate600),
-                      ),
+                      child: PopupCloseButton(onPressed: _close),
                     ),
                   ],
                 ),
@@ -308,45 +266,6 @@ class _BirthdayPopupState extends State<BirthdayPopup> with TickerProviderStateM
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SalamatButton extends StatelessWidget {
-  const _SalamatButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.full),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.gold300, AppColors.gold500],
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            child: const SizedBox(
-              height: AppSizes.buttonHeightLg,
-              child: Center(
-                child: Text(
-                  'Salamat!',
-                  style: TextStyle(fontSize: AppTextSize.card, fontWeight: FontWeight.w700, color: AppColors.navy900),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

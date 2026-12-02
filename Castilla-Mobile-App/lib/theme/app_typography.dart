@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Font families and text styles mirroring the Web Admin's two `@theme`
-/// font tokens: `--font-sans: Inter` (body/UI) and `--font-display: Lora`
-/// (headings only, used sparingly — the Web Admin uses Inter for the vast
-/// majority of headings too; Lora is reserved for a handful of ceremonial
-/// / document-preview contexts).
+/// Font families and text styles. The Web Admin has two `@theme` font
+/// tokens, `--font-sans: Inter` and `--font-display: Lora`; the app uses
+/// Inter for both: no serif anywhere (owner, 2026-12-03). [display] stays
+/// as a name so the display roles (screen titles, headlines, the wordmark,
+/// document titles) can still be told apart and restyled in one place.
 class AppTypography {
   AppTypography._();
 
   static const sans = 'Inter';
-  static const display = 'Lora';
+  static const display = sans;
 
   // =====================================================================
   // THE STANDARD SCALE — use these for all new and touched code.
@@ -136,8 +136,8 @@ class AppTypography {
     color: AppColors.gold300,
   );
 
-  /// A screen's title, in the app bar or its compact header: Lora, the
-  /// town's voice (2026-12 redesign).
+  /// A screen's title, in the app bar or its compact header (2026-12
+  /// redesign). Inter, as every other word: no serif (owner, 2026-12-03).
   static const TextStyle screenTitle = TextStyle(
     fontFamily: display,
     fontSize: 22,
@@ -146,8 +146,8 @@ class AppTypography {
     color: AppColors.navy900,
   );
 
-  /// A Balita post's headline (2026-12 redesign): Lora, so an announcement
-  /// reads as the municipality's own word. Card size (18/24, 600).
+  /// A Balita post's headline (2026-12 redesign). Card size (18/24, 600),
+  /// Inter.
   static const TextStyle storyTitle = TextStyle(
     fontFamily: display,
     fontSize: 18,
@@ -165,7 +165,7 @@ class AppTypography {
     color: AppColors.textMuted,
   );
 
-  /// The one serif: official-document titles and the wordmark (Lora).
+  /// Official-document titles. Inter, like everything else.
   static const TextStyle documentHeading = TextStyle(
     fontFamily: display,
     fontSize: 20,
@@ -334,7 +334,7 @@ class AppTypography {
   ///
   /// Added rather than written inline as `fontSize: 28` because
   /// `design_token_discipline_test.dart` says exactly that: "Add the style, do
-  /// not add the number." Inter, not Lora — see [wordmark] for where Lora
+  /// not add the number." Inter, like every role — see [wordmark] for the
   /// belongs.
   static const TextStyle hero = TextStyle(
     fontFamily: sans,
@@ -453,12 +453,12 @@ class AppTypography {
     fontWeight: FontWeight.w700,
   );
 
-  /// 13 / w600 / Lora — the municipal wordmark beside the seal.
+  /// 13 / w600 / Inter — the municipal wordmark beside the seal.
   ///
   /// The one ceremonial role that recurs across entry screens (splash,
   /// onboarding, sign-in) rather than a one-off: "Bayan ng Castilla"
-  /// set in the display face while every other word on the same screen stays
-  /// in Inter. Named so those screens stop each writing their own size.
+  /// set at its own size and weight. Named so those screens stop each
+  /// writing their own size.
   static const TextStyle wordmark = TextStyle(
     fontFamily: display,
     fontSize: 13,
@@ -480,8 +480,8 @@ class AppTypography {
   );
 
   /// Reserved for ceremonial contexts: document/certificate previews,
-  /// official-looking headers — matches the Web Admin's narrow, deliberate
-  /// use of Lora rather than a general heading font.
+  /// official-looking headers. Inter (the Web Admin sets these in Lora; the
+  /// app uses no serif, owner 2026-12-03).
   static const TextStyle documentTitle = TextStyle(
     fontFamily: display,
     fontSize: 18,
