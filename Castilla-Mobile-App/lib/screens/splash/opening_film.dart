@@ -19,10 +19,12 @@ import '../../widgets/seal_badge.dart';
 /// * 1.0 - 2.5 s: five diamond windows open in the weave, one after another,
 ///   each a small scene of what the town is known for: Malawmawan Island, its
 ///   springs and rivers, fresh seafood, root crops, and copra and abaca.
-/// * 2.55 - 3.4 s: the windows gather into the centre as the weave parts in
-///   a circle, and the seal opens where they meet.
+/// * 2.55 - 3.4 s: the windows gather into the centre as the weave parts,
+///   a circle that stretches into a rounded frame, and the seal opens where
+///   they meet.
 /// * 4.0 - 5.0 s: the seal lifts, a gold flare draws the tagline's rules and
-///   the name rises. The weave stays at the edges as the screen's frame.
+///   the name rises. The weave stays as an even frame round the screen, and
+///   the seal and name sit centred in it.
 ///
 /// Every colour is the app's own ([OpeningColors] maps each onto an
 /// [AppColors] token). The seal is a widget, the welcome pages' [SealBadge],
@@ -60,6 +62,8 @@ class OpeningFilm extends StatelessWidget {
           child: FittedBox(fit: BoxFit.fill, child: SizedBox(width: _w, height: _h, child: child)),
         );
 
+        // The part of the design space this screen shows.
+        final visible = Rect.fromLTWH(-offset.dx / scale, -offset.dy / scale, size.width / scale, size.height / scale);
         final seal = _SealGeom.at(t);
         final tp = _oC(_seg(t, 4.15, 4.7));
         final gp = _oC(_seg(t, 4.3, 4.85));
@@ -68,7 +72,7 @@ class OpeningFilm extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const ColoredBox(color: OpeningColors.navy),
-            design(CustomPaint(painter: _WeavePainter(t))),
+            design(CustomPaint(painter: _WeavePainter(t, visible))),
             design(CustomPaint(painter: _WindowsPainter(t))),
             design(
               Stack(
@@ -117,9 +121,10 @@ class OpeningFilm extends StatelessWidget {
               Stack(
                 children: [
                   Positioned(
-                    left: 15,
-                    width: _w - 30,
-                    top: 432 + 14 * (1 - tp),
+                    // Inside the frame, clear of its gold line, on any screen.
+                    left: visible.left + _frame + 16,
+                    width: visible.width - 2 * (_frame + 16),
+                    top: _titleTop + 14 * (1 - tp),
                     child: Opacity(
                       opacity: tp,
                       child: FittedBox(
@@ -135,9 +140,9 @@ class OpeningFilm extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: 0,
-                    width: _w,
-                    top: 474 + 12 * (1 - gp),
+                    left: visible.left + _frame + 16,
+                    width: visible.width - 2 * (_frame + 16),
+                    top: _taglineTop + 12 * (1 - gp),
                     child: Opacity(
                       opacity: gp,
                       child: Row(
@@ -215,7 +220,11 @@ class _Label extends StatelessWidget {
 // The film's clock.
 
 const _w = 360.0, _h = 760.0;
-const _cx = 180.0, _cy = 330.0;
+const _cx = 180.0, _cy = 379.0;
+
+/// The name's and the tagline's tops, and the flare between them: the seal
+/// (lifted to _cy - 40) and these sit as one group centred on the screen.
+const _titleTop = 481.0, _taglineTop = 523.0, _flareY = 530.0;
 
 /// The weave's centre, where it parts.
 const _wc = Offset(_cx, 380);
@@ -233,9 +242,23 @@ double _oB(double p) {
   return 1 + c3 * math.pow(p - 1, 3) + c1 * math.pow(p - 1, 2);
 }
 
-/// How far the weave has parted: a circle from the centre, which stops
-/// short of the corners so the weave stays as a frame.
-double _hole(double t) => 300 * _ioC(_seg(t, 2.6, 3.5));
+/// Where the weave has parted: a circle from the centre that, once it meets
+/// the sides, stretches into a rounded rectangle inset evenly from every edge
+/// of the screen, so the weave stays as an even frame. Null before it starts.
+RRect? _opening(double t, Rect visible) {
+  final e = _ioC(_seg(t, 2.6, 3.5));
+  if (e <= 0) return null;
+  final full = visible.deflate(_frame);
+  final lo = math.min(full.width, full.height), hi = math.max(full.width, full.height);
+  final s = e * hi;
+  final w = math.min(s, full.width), h = math.min(s, full.height);
+  final k = hi > lo ? _cl((s - lo) / (hi - lo)) : 1.0;
+  final r = _lerp(math.min(w, h) / 2, 28, k);
+  return RRect.fromRectAndRadius(Rect.fromCenter(center: full.center, width: w, height: h), Radius.circular(r));
+}
+
+/// The weave's width around the opening, on every side.
+const _frame = 22.0;
 
 /// The seal's centre height, radius, how far it has opened, and opacity.
 class _SealGeom {
@@ -255,9 +278,10 @@ class _SealGeom {
 // over and under the other in turn.
 
 class _WeavePainter extends CustomPainter {
-  _WeavePainter(this.t);
+  _WeavePainter(this.t, this.visible);
 
   final double t;
+  final Rect visible;
 
   static const _s = 34.0, _n = 13, _r = 470.0;
 
@@ -272,14 +296,14 @@ class _WeavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final hole = _hole(t);
+    final hole = _opening(t, visible);
     canvas.save();
-    if (hole > 0) {
+    if (hole != null) {
       canvas.clipPath(
         Path()
           ..fillType = PathFillType.evenOdd
           ..addRect(const Rect.fromLTRB(-600, -600, 960, 1360))
-          ..addOval(Rect.fromCircle(center: _wc, radius: hole)),
+          ..addRRect(hole),
       );
     }
     canvas.translate(_wc.dx, _wc.dy);
@@ -330,18 +354,16 @@ class _WeavePainter extends CustomPainter {
     canvas.restore();
 
     // A gold edge where the weave parts.
-    if (hole > 0) {
-      canvas.drawCircle(
-        _wc,
+    if (hole != null) {
+      canvas.drawRRect(
         hole,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
           ..color = OpeningColors.goldLight.withValues(alpha: .8),
       );
-      canvas.drawCircle(
-        _wc,
-        hole - 6,
+      canvas.drawRRect(
+        hole.deflate(6),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = .8
@@ -390,7 +412,7 @@ class _WeavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WeavePainter old) => old.t != t;
+  bool shouldRepaint(_WeavePainter old) => old.t != t || old.visible != visible;
 }
 
 // ---------------------------------------------------------------------------
@@ -409,11 +431,11 @@ class _Window {
 }
 
 const _windows = [
-  _Window(Offset(_cx, 330), 76, 1.0, 'MALAWMAWAN ISLAND', _island),
-  _Window(Offset(86, 192), 58, 1.25, 'SPRINGS & RIVERS', _springs),
-  _Window(Offset(274, 192), 58, 1.45, 'FRESH SEAFOOD', _seafood),
-  _Window(Offset(86, 506), 58, 1.65, 'ROOT CROPS', _roots),
-  _Window(Offset(274, 506), 58, 1.85, 'COPRA & ABACA', _copra),
+  _Window(Offset(_cx, _cy), 76, 1.0, 'MALAWMAWAN ISLAND', _island),
+  _Window(Offset(86, _cy - 152), 58, 1.25, 'SPRINGS & RIVERS', _springs),
+  _Window(Offset(274, _cy - 152), 58, 1.45, 'FRESH SEAFOOD', _seafood),
+  _Window(Offset(86, _cy + 162), 58, 1.65, 'ROOT CROPS', _roots),
+  _Window(Offset(274, _cy + 162), 58, 1.85, 'COPRA & ABACA', _copra),
 ];
 
 /// How far a window has gathered into the centre (0 - 1).
@@ -847,7 +869,7 @@ class _LightPainter extends CustomPainter {
     if (p > 0 && p < 1) {
       final a = math.sin(math.pi * p);
       canvas.save();
-      canvas.translate(_cx, 481);
+      canvas.translate(_cx, _flareY);
       canvas.scale(_oC(p) * 180, 7);
       canvas.drawCircle(
         Offset.zero,
