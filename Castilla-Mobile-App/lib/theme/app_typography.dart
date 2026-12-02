@@ -126,6 +126,16 @@ class AppTypography {
     color: AppColors.gold500,
   );
 
+  /// The opening film's window names, on their dark tabs (2026-12-02).
+  static const TextStyle openingLabel = TextStyle(
+    fontFamily: sans,
+    fontSize: 11,
+    height: 1,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.1,
+    color: AppColors.gold300,
+  );
+
   /// The floor: timestamps, legal footnotes, nav labels. Nothing smaller.
   static const TextStyle fine = TextStyle(
     fontFamily: sans,

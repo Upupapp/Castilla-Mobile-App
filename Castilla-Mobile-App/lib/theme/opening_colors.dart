@@ -1,60 +1,79 @@
-import 'package:flutter/material.dart';
-
 import 'app_colors.dart';
 
-/// The opening film's illustration colours (lib/screens/splash/opening_film.dart),
-/// from the owner's "Pilar Opening Animation" design (2026-12-01), carried over from the Pilar app.
+/// The opening film's illustration colours (lib/screens/splash/opening_film.dart):
+/// Castilla's own film, "Habi" (2026-12-02), painted in the app's palette.
 ///
-/// The film is the sea of Sorsogon Bay at dusk, so its water keeps its own
-/// blues below (the shaders in shaders/opening_*.frag use the same ones);
-/// the seal's gold and the rice and palm greens come from [AppColors]. These
-/// belong to the artwork, not to the interface: never use them for UI.
+/// Every colour here is an [AppColors] token: the sky and sea are Castilla
+/// Deep, the light on the water is Seal Gold, the fish and camote Castilla Red,
+/// the plants the app's greens. These names belong to the artwork,
+/// not to the interface: never use them for UI.
 class OpeningColors {
   OpeningColors._();
 
-  /// The night sky over the bay (the sea shader's NAVY).
-  static const navy = Color(0xFF09295F);
+  /// The sky over the bay (the sea shader's NAVY).
+  static const navy = AppColors.navy900;
 
-  /// Foam and spray (the shaders' CLOUD).
-  static const cloud = Color(0xFFE8F2FF);
+  /// Foam, spray and glints (the shader's CLOUD).
+  static const cloud = AppColors.gold50;
 
-  /// Lit water: the drop, and the ripple that opens the seal (the shader's BLUE).
-  static const blue = Color(0xFF3989D5);
+  /// Lit water: the drop, the river, and the ripple that opens the seal (the shader's BLUE).
+  static const blue = AppColors.gold400;
 
-  // From the app palette.
   static const gold = AppColors.gold500;
+  static const goldLight = AppColors.gold300;
   static const green = AppColors.emerald500;
 
-  /// The sea without shaders: the horizon's blue into the deep.
-  static const seaFallbackTop = Color(0xFF123F7A);
-  static const seaFallbackDeep = Color(0xFF061A3D);
+  /// Water: its lit top and the deep.
+  static const seaFallbackTop = AppColors.navy700;
+  static const seaFallbackDeep = AppColors.navy950;
 
   /// The water drop's lit side.
-  static const dropLight = Color(0xFF78B4EB);
+  static const dropLight = AppColors.gold300;
 
-  /// The gold flare's hot centre.
-  static const flareCore = Color(0xFFFFF3D6);
+  /// The sun's and the gold flare's hot centre.
+  static const flareCore = AppColors.gold50;
 
   /// Shadows: under the seal, and behind the name and tagline.
-  static const shade = Color(0xFF020A1E);
-  static const textShade = Color(0xFF030E24);
+  static const shade = AppColors.navy950;
+  static const textShade = AppColors.navy950;
 
-  // Rice: leaves dark to light, the stem into the ripe head, the grains.
-  static const riceLeafDark = Color(0xFF0C5A3C);
-  static const riceLeafLight = Color(0xFF5FBF8F);
-  static const riceLeafEdge = Color(0xFFD2F5E1);
-  static const riceStemBase = Color(0xFF2F7F4F);
-  static const riceStemMid = Color(0xFF8FA94A);
-  static const riceHead = Color(0xFFC9A44A);
-  static const grainHusk = Color(0xFFB9822A);
-  static const grainShine = Color(0xFFFFE8AA);
+  // The shore at dawn: Malawmawan Island and the mainland hills, in silhouette.
+  static const islandShade = AppColors.navy800;
+  static const hillShade = AppColors.navy950;
+  static const sand = AppColors.gold200;
 
-  // Palm: the back frond in shade, the front one in light.
-  static const palmRachisShade = Color(0xFF0E5A3D);
-  static const palmRachisLight = Color(0xFF2A8A5C);
-  static const palmLeafShadeA = Color(0xFF0D5F40);
-  static const palmLeafShadeB = Color(0xFF0A4A33);
-  static const palmLeafLight = Color(0xFF2FA874);
-  static const palmEdgeShade = Color(0xFFAAE6C8);
-  static const palmEdgeLight = Color(0xFFD7FAE8);
+  // Fish: a red back into a pale gold belly.
+  static const fishBack = AppColors.brand600;
+  static const fishFin = AppColors.brand300;
+
+  // Leaves, dark to light, and their lit edge (abaca and gabi).
+  static const leafDark = AppColors.emerald700;
+  static const leafLight = AppColors.green500;
+  static const leafEdge = AppColors.emerald50;
+
+  // Abaca: the pseudostem, base to crown, and its pale fibre.
+  static const abacaStemBase = AppColors.gold700;
+  static const abacaStemTop = AppColors.gold400;
+  static const abacaFibre = AppColors.gold100;
+
+  // Root crops: the soil, and camote's red skin.
+  static const soilDark = AppColors.navy950;
+  static const soilLight = AppColors.navy800;
+  static const camote = AppColors.brand600;
+  static const camoteShine = AppColors.brand300;
+
+  // The coconut palm (copra): its ringed trunk and its nuts.
+  static const trunkDark = AppColors.gold700;
+  static const trunkLight = AppColors.gold600;
+  static const nutGreen = AppColors.emerald700;
+  static const nutBrown = AppColors.gold700;
+
+  // Palm fronds: the back ones in shade, the front ones in light.
+  static const palmRachisShade = AppColors.emerald700;
+  static const palmRachisLight = AppColors.emerald500;
+  static const palmLeafShadeA = AppColors.green700;
+  static const palmLeafShadeB = AppColors.emerald700;
+  static const palmLeafLight = AppColors.green500;
+  static const palmEdgeShade = AppColors.emerald50;
+  static const palmEdgeLight = AppColors.emerald50;
 }

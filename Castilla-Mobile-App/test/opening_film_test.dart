@@ -1,4 +1,4 @@
-// The opening film (owner, 2026-12-01: the "Pilar Opening Animation"),
+// Castilla's opening film (2026-12-02),
 // played by the splash before the welcome pages: every scene draws without
 // an error on a phone and a small phone, a tap skips to its last frame, and
 // reduce motion shows that frame at once.
@@ -18,7 +18,7 @@ void _viewport(WidgetTester tester, Size size) {
 }
 
 void main() {
-  // One frame per scene of the prototype's storyboard, and its edges.
+  // One frame per scene of the storyboard, and its edges.
   const moments = [0.0, 0.3, 0.6, 0.9, 1.2, 1.6, 2.0, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.4, 4.8, 5.0, 5.4];
 
   for (final size in const [Size(390, 844), Size(320, 568), Size(844, 390)]) {

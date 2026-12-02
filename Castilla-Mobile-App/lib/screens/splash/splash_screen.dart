@@ -15,10 +15,11 @@ import 'opening_film.dart';
 /// once per phone, and never again after the first launch), and straight to
 /// [AuthGate] when someone is.
 ///
-/// It plays the [OpeningFilm] (owner, 2026-12-01: the "Castilla Opening
-/// Animation"), five seconds from a drop of Castilla's sea to the seal, the name
-/// and the tagline, then holds the last frame for a moment. A tap anywhere
-/// skips to that last frame. Under reduce motion the last frame shows at once,
+/// It plays the [OpeningFilm] (Castilla's own, "Habi", 2026-12-02): five
+/// seconds in which abaca strips weave a banig, windows open on Malawmawan
+/// Island, the springs, the seafood, the root crops and the copra and abaca,
+/// and the weave parts for the seal, the name and the tagline; then it holds
+/// the last frame for a moment. A tap anywhere skips to that last frame. Under reduce motion the last frame shows at once,
 /// briefly. The Android launch window is the same navy, so the hand-off from
 /// the system to this screen does not jump.
 ///
