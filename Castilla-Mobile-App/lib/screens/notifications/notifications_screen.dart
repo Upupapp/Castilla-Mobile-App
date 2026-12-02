@@ -253,13 +253,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedTabs(
-            labels: ['${tr('All')} (${all.length})', '${tr('Unread')} ($unread)'],
-            selectedIndex: _unreadOnly ? 1 : 0,
-            onChanged: (i) => setState(() => _unreadOnly = i == 1),
-            accent: AppColors.brand600,
-          ),
-          const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
@@ -277,25 +270,40 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          // Two equal buttons on one row (a label too long ends in "…"), and
-          // Clear filters under them once something is filtered.
+          const SizedBox(height: AppSpacing.xs),
+          // One row of four pills (2026-12 redesign): All and Unread, then
+          // Category and When. Each hugs its label; a long choice ends in "…"
+          // (the filters at 112 wide, the tabs in what is left).
           Row(
             children: [
-              Expanded(
-                child: _FilterButton(
-                  icon: Icons.category_outlined,
+              Flexible(
+                child: SegmentedTabs(
+                  compact: true,
+                  hug: true,
+                  labels: ['${tr('All')} (${all.length})', '${tr('Unread')} ($unread)'],
+                  selectedIndex: _unreadOnly ? 1 : 0,
+                  onChanged: (i) => setState(() => _unreadOnly = i == 1),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: PillButton(
+                  dense: true,
                   label: _category == null ? tr('Category') : notificationKindName(_category!),
-                  active: _category != null,
+                  trailingIcon: Icons.expand_more_rounded,
+                  selected: _category != null,
                   onTap: () => _pickCategory(kinds),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _FilterButton(
-                  icon: Icons.event_outlined,
+              const SizedBox(width: AppSpacing.xs),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: PillButton(
+                  dense: true,
                   label: _whenLabel(),
-                  active: _when != NotificationWhen.any,
+                  trailingIcon: Icons.expand_more_rounded,
+                  selected: _when != NotificationWhen.any,
                   onTap: _pickWhen,
                 ),
               ),
@@ -395,40 +403,6 @@ class _SheetOption extends StatelessWidget {
       trailing: selected ? const Icon(Icons.check_rounded, color: AppColors.brand600) : null,
       selected: selected,
       onTap: onTap,
-    );
-  }
-}
-
-/// A Category or When button: a pill that names the choice, blue once set.
-class _FilterButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _FilterButton({required this.icon, required this.label, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? AppColors.brand600 : AppColors.slate700;
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: AppSizes.iconSm, color: color),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w600))),
-          const SizedBox(width: AppSpacing.xs),
-          Icon(Icons.expand_more_rounded, size: AppSizes.iconSm, color: color),
-        ],
-      ),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, AppSizes.minTouchTarget),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        backgroundColor: active ? AppColors.brand50 : null,
-        side: BorderSide(color: active ? AppColors.brand300 : AppColors.slate200),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.full)),
-      ),
     );
   }
 }

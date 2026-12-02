@@ -132,32 +132,43 @@ class _SakunaScreenState extends State<SakunaScreen> {
               label: 'Call 911. In a life-threatening emergency, call 911.',
               excludeSemantics: true,
               child: Material(
-                color: AppColors.rose600,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                color: AppColors.rose700,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                   onTap: () => launchUrl(Uri.parse('tel:911')),
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
-                        SizedBox(width: AppSpacing.md),
                         Expanded(
-                          // The website's two lines, in the chosen language.
-                          child: Text(
-                            '${tr('In a life-threatening emergency, call 911.')} '
-                            '${tr('Or call one of the hotlines below.')}',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: AppTextSize.helper,
-                              fontWeight: FontWeight.w600,
-                              height: 1.3,
+                          // The website's two lines, in the chosen language:
+                          // the first one bold (2026-12 redesign).
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${tr('In a life-threatening emergency, call 911.')}\n',
+                                  style: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w700),
+                                ),
+                                TextSpan(text: tr('Or call one of the hotlines below.')),
+                              ],
                             ),
+                            style: const TextStyle(color: AppColors.surface, fontSize: AppTextSize.helper, height: 1.4),
                           ),
                         ),
-                        SizedBox(width: AppSpacing.sm),
-                        Icon(Icons.call_rounded, color: Colors.white, size: AppSizes.iconBase),
+                        const SizedBox(width: AppSpacing.md),
+                        // The call button: a white disc that says 911.
+                        Container(
+                          width: 58,
+                          height: 58,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+                          child: const Text(
+                            '911',
+                            style: TextStyle(color: AppColors.rose700, fontSize: AppTextSize.body, fontWeight: FontWeight.w800),
+                          ),
+                        ),
                       ],
                     ),
                   ),

@@ -417,38 +417,61 @@ class _EventRegistrationPanelState extends State<EventRegistrationPanel> {
         if (registeredAt != null)
           _Line(_t('Nakarehistro noong ${shortDate(registeredAt)}', 'Registered on ${shortDate(registeredAt)}'), muted: true),
         const SizedBox(height: AppSpacing.md),
-        Center(child: Text(_t('Iyong code', 'Your code').toUpperCase(), style: AppTypography.eyebrow)),
-        const SizedBox(height: AppSpacing.xs),
-        Center(
-          child: Semantics(
-            label: _t('Iyong code: ${mine.displayCode.split('').join(' ')}', 'Your code: ${mine.displayCode.split('').join(' ')}'),
-            excludeSemantics: true,
-            child: Text(
-              mine.displayCode,
-              key: const Key('event_registration_code'),
-              style: AppTypography.pageTitle.copyWith(letterSpacing: 3),
-            ),
+        // A ticket (2026-12 redesign): the code, a torn-off line, the QR.
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.gold50,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.gold200, width: 1.5),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: AppColors.slate200),
-            ),
-            // The code itself, as staff type it at check-in.
-            child: QrImageView(
-              data: mine.code,
-              size: 148,
-              padding: EdgeInsets.zero,
-              backgroundColor: AppColors.surface,
-              semanticsLabel: _t('QR code ng iyong code', 'QR code of your code'),
-              eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.navy900),
-              dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.navy900),
-            ),
+          child: Column(
+            children: [
+              const SizedBox(height: AppSpacing.md),
+              Text(_t('Iyong code', 'Your code').toUpperCase(), style: AppTypography.eyebrow),
+              const SizedBox(height: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Semantics(
+                    label: _t('Iyong code: ${mine.displayCode.split('').join(' ')}', 'Your code: ${mine.displayCode.split('').join(' ')}'),
+                    excludeSemantics: true,
+                    child: Text(
+                      mine.displayCode,
+                      key: const Key('event_registration_code'),
+                      style: AppTypography.pageTitle.copyWith(letterSpacing: 3),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(
+                height: 22,
+                width: double.infinity,
+                child: CustomPaint(painter: _PerforationPainter()),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.gold200),
+                ),
+                // The code itself, as staff type it at check-in.
+                child: QrImageView(
+                  data: mine.code,
+                  size: 148,
+                  padding: EdgeInsets.zero,
+                  backgroundColor: AppColors.surface,
+                  semanticsLabel: _t('QR code ng iyong code', 'QR code of your code'),
+                  eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.navy900),
+                  dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.navy900),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -475,6 +498,36 @@ class _EventRegistrationPanelState extends State<EventRegistrationPanel> {
 }
 
 enum _Tone { brand, emerald, amber, slate }
+
+/// The ticket's tear line: a dashed rule with a half-circle bite at each
+/// edge, the colour of the card behind it.
+class _PerforationPainter extends CustomPainter {
+  const _PerforationPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    const r = 10.0;
+    final dash = Paint()
+      ..color = AppColors.gold700.withValues(alpha: .45)
+      ..strokeWidth = 1.5;
+    for (double x = r + 6; x < size.width - r - 6; x += 10) {
+      canvas.drawLine(Offset(x, y), Offset(x + 5, y), dash);
+    }
+    final bite = Paint()..color = AppColors.surface;
+    final edge = Paint()
+      ..color = AppColors.gold200
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final cx in [0.0, size.width]) {
+      canvas.drawCircle(Offset(cx, y), r, bite);
+      canvas.drawCircle(Offset(cx, y), r, edge);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PerforationPainter oldDelegate) => false;
+}
 
 /// One state of the registration, as a card with its icon and heading.
 class _Box extends StatelessWidget {

@@ -565,6 +565,12 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ),
           ),
         ],
+        // The steps first (2026-12 redesign): where the request stands, then
+        // what it still needs.
+        if (request.workflow != null) ...[
+          const SizedBox(height: AppSpacing.xl),
+          RequestWorkflowCard(workflow: request.workflow!, accent: accent),
+        ],
         // Distinct from Rejected above — the request is still active, not
         // terminal, and resumable. One or more specific flagged
         // requirements each get their own re-upload control; no flagged
@@ -615,10 +621,6 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         if (request.payment != null && request.payment!.amount > 0) ...[
           const SizedBox(height: AppSpacing.xl),
           _FeeCard(payment: request.payment!),
-        ],
-        if (request.workflow != null) ...[
-          const SizedBox(height: AppSpacing.xl),
-          RequestWorkflowCard(workflow: request.workflow!, accent: accent),
         ],
         // Where to claim it while the server sends no pickup details, as the
         // website's fallback box does.

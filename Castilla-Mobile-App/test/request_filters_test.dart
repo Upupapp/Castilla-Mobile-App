@@ -12,6 +12,7 @@ import 'package:castilla_mobile/models/request_filters.dart';
 import 'package:castilla_mobile/models/service_request.dart';
 import 'package:castilla_mobile/screens/dokyu/dokyu_screen.dart';
 import 'package:castilla_mobile/widgets/filter_bottom_sheet.dart';
+import 'package:castilla_mobile/widgets/segmented_tabs.dart';
 import 'package:castilla_mobile/services/citizen_session_service.dart';
 import 'package:castilla_mobile/services/mock_catalog.dart';
 import 'package:castilla_mobile/services/requests_service.dart';
@@ -164,7 +165,7 @@ void main() {
 
       expect(find.text('2 results'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Filter'));
+      await tester.tap(find.widgetWithText(PillButton, 'Filter'));
       await tester.pumpAndSettle();
       expect(find.text('Filter Requests'), findsOneWidget);
 
@@ -193,7 +194,7 @@ void main() {
         seed: [_req(type: 'Barangay Clearance', status: 'Submitted', office: 'Barangay Hall', submittedAt: DateTime.now())],
       );
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Filter'));
+      await tester.tap(find.widgetWithText(PillButton, 'Filter'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'nonexistent request type');
       await tester.tap(find.text('Apply Filters'));

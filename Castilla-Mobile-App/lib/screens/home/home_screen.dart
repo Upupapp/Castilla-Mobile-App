@@ -461,7 +461,7 @@ class _Hero extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, top + AppSpacing.sm, AppSpacing.lg, overlap + AppSpacing.xxl),
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, top + AppSpacing.xs, AppSpacing.lg, overlap + AppSpacing.md),
           child: account != null ? _signedInContent(context, account!) : _guestContent(context),
         ),
       ],
@@ -520,7 +520,8 @@ class _Hero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [_menuButton(), const Spacer(), _bell()]),
-        const SizedBox(height: AppSpacing.lg),
+        // Compact (owner, 2026-12): the header kept to what it holds.
+        const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -532,7 +533,7 @@ class _Hero extends StatelessWidget {
                 boxShadow: [BoxShadow(color: AppColors.gold400.withValues(alpha: 0.45), blurRadius: 16)],
               ),
               child: CircleAvatar(
-                radius: 30,
+                radius: 26,
                 backgroundColor: AppColors.navy700,
                 backgroundImage: photo,
                 onBackgroundImageError: photo != null ? (error, stackTrace) {} : null,
@@ -566,20 +567,20 @@ class _Hero extends StatelessWidget {
                   // The barangay under the name, beside the photo (owner,
                   // 2026-12-02): on a row of its own it floated, unrelated
                   // to anything.
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                   _Pill(icon: Icons.place_rounded, label: 'Brgy. ${barangayDisplayName(account.barangay)}'),
                 ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
         // The question leads into the search bar that answers it.
         Text(
           tr('How can we help you today?'),
           style: TextStyle(color: AppColors.surface.withValues(alpha: 0.80), fontSize: AppTextSize.helper, height: 1.3),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         const _SearchBar(),
       ],
     );

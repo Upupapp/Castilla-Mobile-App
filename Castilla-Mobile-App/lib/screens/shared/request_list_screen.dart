@@ -233,48 +233,39 @@ class _RequestListScreenState extends State<RequestListScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
               child: _ApprovalNotice(service: widget.category == ServiceCategory.tulong ? 'Tulong' : 'Dokyu'),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
-            child: SegmentedTabs(
-              labels: ['${tr('Active')} (${activeAll.length + officeActive.length})', '${tr('Done')} (${doneAll.length + officeDone.length})'],
-              selectedIndex: _tab,
-              onChanged: (i) => setState(() => _tab = i),
-              accent: widget.accent,
-            ),
-          ),
+          // One row (2026-12 redesign): the tabs as pills, then Filter and
+          // Share at the end.
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
             child: Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openFilters(categoryRequests),
-                    icon: Icon(
-                      Icons.tune_rounded,
-                      size: 16,
-                      color: _filters.isActive ? widget.accent : AppColors.slate600,
-                    ),
-                    label: Text(
-                      _filters.isActive ? '${tr('Filter')} (${_filters.activeCount})' : tr('Filter'),
-                      style: TextStyle(
-                        color: _filters.isActive ? widget.accent : AppColors.slate700,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: _filters.isActive ? widget.accent : AppColors.slate200),
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    ),
+                  child: SegmentedTabs(
+                    compact: true,
+                    labels: ['${tr('Active')} (${activeAll.length + officeActive.length})', '${tr('Done')} (${doneAll.length + officeDone.length})'],
+                    selectedIndex: _tab,
+                    onChanged: (i) => setState(() => _tab = i),
+                    accent: widget.accent,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
+                PillButton(
+                  label: _filters.isActive ? '${tr('Filter')} (${_filters.activeCount})' : tr('Filter'),
+                  icon: Icons.tune_rounded,
+                  selected: _filters.isActive,
+                  accent: widget.accent,
+                  onTap: () => _openFilters(categoryRequests),
+                ),
+                const SizedBox(width: AppSpacing.xs),
                 IconButton(
                   onPressed: visible.isEmpty ? null : () => _shareFilteredResults(visible),
-                  icon: const Icon(Icons.ios_share_rounded),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
                   tooltip: tr('Share results'),
                   style: IconButton.styleFrom(
-                    side: const BorderSide(color: AppColors.slate200),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    backgroundColor: AppColors.surface,
+                    side: const BorderSide(color: AppColors.slate200, width: 1.5),
+                    shape: const CircleBorder(),
+                    fixedSize: const Size(AppSizes.buttonHeightCompact, AppSizes.buttonHeightCompact),
                   ),
                 ),
               ],

@@ -146,6 +146,16 @@ class AppTypography {
     color: AppColors.navy900,
   );
 
+  /// A Balita post's headline (2026-12 redesign): Lora, so an announcement
+  /// reads as the municipality's own word. Card size (18/24, 600).
+  static const TextStyle storyTitle = TextStyle(
+    fontFamily: display,
+    fontSize: 18,
+    height: 24 / 18,
+    fontWeight: FontWeight.w600,
+    color: AppColors.navy900,
+  );
+
   /// The floor: timestamps, legal footnotes, nav labels. Nothing smaller.
   static const TextStyle fine = TextStyle(
     fontFamily: sans,

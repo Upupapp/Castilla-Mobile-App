@@ -51,7 +51,7 @@ void main() {
   testWidgets('an announcement headline is drawn as a headline, not as body text', (tester) async {
     await _pump(tester, PostCard(post: _announcement()));
     final headline = tester.widget<Text>(find.text('Libreng Bakuna sa Poblacion'));
-    expect(headline.style, AppTypography.cardHeading);
+    expect(headline.style, AppTypography.storyTitle);
     expect(find.text('Free vaccination this Saturday.'), findsOneWidget);
   });
 

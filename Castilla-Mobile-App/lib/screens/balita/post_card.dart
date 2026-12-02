@@ -94,7 +94,7 @@ class PostCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             if (_headline(post) case final headline?) ...[
-              Text(headline, style: AppTypography.cardHeading),
+              Text(headline, style: AppTypography.storyTitle),
               if (_bodyAfterHeadline(post).isNotEmpty) const SizedBox(height: AppSpacing.xs),
             ],
             if (_bodyAfterHeadline(post).isNotEmpty)
